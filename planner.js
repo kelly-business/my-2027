@@ -266,7 +266,7 @@ function paint(){                                            // never touches a 
 }
 const toOpen=()=>{const o=$('#open');if(innerWidth<960||o.getBoundingClientRect().top<0)o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
 function go(id,x){if(x)tab[id]=x;if(location.hash.slice(1)!==id)location.hash=id;nav();toOpen()}
-addEventListener('hashchange',()=>{if(where()===cur)return;if(dlg.open)dlg.close();nav()});
+addEventListener('hashchange',()=>{if(incoming()||where()===cur)return;if(dlg.open)dlg.close();nav()});
 
 /* journal saves itself a moment after typing stops */
 let jt=0;
@@ -360,6 +360,22 @@ $('#rf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
   sheet({kind:'_restore',title:'Restore this backup?',go:'Restore',fields:[],vals:{},html:'<p>Everything in the planner on this device will be replaced with what is in the backup.</p>',save(){dlg.close();try{const back=planner.restore(t);nav();toast('Backup restored.','Undo',()=>{back();nav()})}catch(x){toast(x?.code?'This device is out of space.':'That file isn’t a My 2027 backup.')}}})});
 lastB();
 
+/* ---------- adding a plan from a link ----------
+   #add=270101s.Three-pink-finds~270109t.Film-day   Each part is the day, a letter (s: video ready to post, i: video idea, t: to-do) and a name.
+   The part after # is never sent to a server. Nothing is added until the button is tapped, and the same line is never added twice. */
+function incoming(){
+  if(!location.hash.startsWith('#add='))return false;if(!ready)return true;
+  let raw='';try{raw=decodeURIComponent(location.hash.slice(5))}catch{}
+  history.replaceState(null,'','#channel');nav();
+  const l=raw.split('~').slice(0,60).map(x=>{const m=/^(\d\d)(\d\d)(\d\d)([sit])\.(.{1,120})$/.exec(x);if(!m)return;const on='20'+m[1]+'-'+m[2]+'-'+m[3],t=m[5].replace(/-/g,' ').trim();if(!t||iso(dt(on))!==on)return;
+    return {id:'add'+m[1]+m[2]+m[3]+m[4]+m[5].toLowerCase().replace(/[^a-z0-9]/g,''),d:{kind:m[4]==='t'?'todo':'video',t,on,...(m[4]==='t'?{}:{st:m[4]==='s'?'Scheduled':'Idea'})}}}).filter(Boolean);
+  const fresh=l.filter(x=>!items[x.id]);
+  if(!fresh.length){toast(l.length?'Those are already in your planner.':'That link didn’t have a plan in it.');return true}
+  if(dlg.open)dlg.close();
+  sheet({kind:'_add',title:'Add these to your planner?',go:'Add them',fields:[],vals:{},html:`<p>Nothing you already have will change.</p>${rows(fresh.map(x=>`<li class="r"><p class="main" style="color:inherit"><span>${esc(x.d.t)}</span><small>${dot([say(x.d.on),x.d.kind==='todo'?'To-do':x.d.st==='Idea'?'Video to film':'Video to post'])}</small></p></li>`))}`,
+   save(){const c=Date.now();fresh.forEach((x,n)=>put('items',x.id,{...x.d,c:c+n},{whole:true}));dlg.close();go('channel','videos');burst(null,12);toast(fresh.length+' added.','Undo',()=>fresh.forEach(x=>put('items',x.id,{},{del:true})))}});
+  return true}
+
 /* ---------- opening ---------- */
 async function connect(){
   const slow=setTimeout(()=>{if(!ready)note('Your saved planner is taking a while to open. Check your connection; it will appear as soon as it answers.')},10000);
@@ -368,7 +384,7 @@ async function connect(){
   const base='data/users/'+me,got={};
   refs=(g,id)=>g==='cfg'?db.doc(base+'/settings'):db.doc(base+'/lists/'+g+'/'+id);
   const on=(g,s,docs)=>{store[g]=Object.fromEntries(docs);if(!s.metadata.fromCache)got[g]=1;const first=!ready;ready=!!(got.items&&got.days&&got.cfg);rebuild();
-    if(first&&ready){clearTimeout(slow);note('');unsent();const v=$('#q')?.value;if(!$('#j'))nav();else paint();if(v&&$('#q'))$('#q').value=v}else paint()};
+    if(first&&ready){clearTimeout(slow);note('');unsent();const v=$('#q')?.value;if(!$('#j'))nav();else paint();if(v&&$('#q'))$('#q').value=v;incoming()}else paint()};
   // a dropped connection starts that listener again; anything else needs a fresh page
   const listen=sub=>sub(e=>{if(e?.code==='unavailable')setTimeout(()=>listen(sub),5000);else{clearTimeout(slow);note('Your planner lost its connection. Reload the page to carry on.')}});
   for(const g of ['items','days'])listen(err=>db.collection(base+'/lists/'+g).onSnapshot(s=>on(g,s,s.docs.map(d=>[d.id,d.data()])),err));
