@@ -35,5 +35,9 @@
     },
   };
   navigator.storage?.persist?.().catch(() => {});      // asks the browser not to clear it
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    const had = navigator.serviceWorker.controller;    // a new version of the app shows by itself, unless something is being typed
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !document.querySelector('dialog[open]') && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) location.reload() });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

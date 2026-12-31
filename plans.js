@@ -1,0 +1,44 @@
+/* Ready-made plans. Change any wording here; the planner reads it as is. */
+const PLANS = {
+  /* One week of study, Sunday first. Each session: [what to do, minutes, true if it is matched to one of your classes] */
+  week: [
+    { n: 'Look back and plan', s: [['Quiz yourself on last week with your notes closed', 25, true], ['Write down everything due this week and pick your top 3', 10]] },
+    { n: 'Get ahead', s: [['Read or watch what your next class will cover', 25, true], ['Start the assignment that is due soonest, even just the first step', 25]] },
+    { n: 'Remember it', s: [['Write everything you remember from your last class, then check what you missed', 25, true], ['Make 10 flashcards from what you missed', 15, true]] },
+    { n: 'Practice', s: [['Do practice questions without looking at your notes', 25, true], ['Redo the ones you got wrong', 15, true]] },
+    { n: 'Assignment day', s: [['Work on your biggest assignment, phone in another room', 25], ['Take a 5 minute break, then do one more round', 25]] },
+    { n: 'Quick review', s: [['Go through your flashcards, hardest ones first', 15, true], ['Check your grades and read any feedback', 10]] },
+    { n: 'Rest or catch up', s: [['Finish one thing you missed this week, or take the day off', 25]] },
+  ],
+  /* The steps before an exam. With fewer than 7 days left, only the steps in `pick` are used. */
+  exam: ['List every topic on the exam and mark the hard ones', 'Relearn the hardest topic and explain it in your own words', 'Make flashcards for the key terms', 'Do practice questions with your notes closed', 'Go over what you got wrong and try those again', 'Take a timed practice test', 'Do a light review, pack your bag and get to bed early'],
+  pick: { 1: [3], 2: [3, 6], 3: [0, 3, 6], 4: [0, 1, 3, 6], 5: [0, 1, 3, 4, 6], 6: [0, 1, 2, 3, 4, 6], 7: [0, 1, 2, 3, 4, 5, 6] },
+  /* 30-day challenges: 30 small steps each */
+  challenges: [
+    { id: 'glow', t: 'Self-Care Glow-Up', about: 'Skincare, water, sleep, movement and mood, one small step a day.', d: [
+      'Wash your face tonight before you get into bed', 'Drink a glass of water before anything else', 'Go for a 10 minute walk', 'Write down three good things about today', 'Put your phone away 30 minutes before bed', 'Do your full skincare routine, morning and night', 'Change your pillowcase',
+      'Fill a water bottle and finish it by dinner', 'Stretch for 5 minutes when you wake up', 'Put on a song that lifts your mood and dance to it', 'Go to bed 20 minutes earlier than usual', 'Wear sunscreen today, even if you stay local', 'Do your nails or give your hands some care', 'Tidy the place where you do your skincare',
+      'Have water with every meal', 'Walk while you listen to something you love', 'Write one page about how you really feel', 'Take a long shower or bath with no rush', 'Wash your makeup brushes or clean your beauty tools', 'Spend 10 minutes outside', 'Say no to one thing that drains you',
+      'Set up tomorrow tonight: outfit, bag and water bottle', 'Do 15 minutes of any movement you enjoy', 'Do your hair in a way that makes you feel good', 'Have a night with no scrolling', 'Write a kind note to yourself', 'Throw out beauty products that have expired', 'Message someone who makes you happy', 'Do your favorite four self-care steps from this month', 'Take a photo of yourself and write what changed in 30 days'] },
+    { id: 'study', t: 'Study Smarter', about: 'For assignments, exams and better grades, in 10 to 25 minutes a day.', d: [
+      'Add every due date you know to School', 'Set up one clean spot just for studying', 'Study for 25 minutes with your phone in another room', 'Rewrite today’s notes in five sentences', 'Ask or email one question about something you don’t get', 'Make 10 flashcards for your hardest class', 'Plan your study days for next week',
+      'Start an assignment before you feel ready', 'Quiz yourself with your notes closed', 'Read the feedback on your last graded work', 'Teach a topic out loud as if someone is listening', 'Do 10 practice questions', 'Clear out your school bag and files', 'Check your grades and choose one to raise',
+      'Do two 25 minute rounds with a 5 minute break', 'Go over the notes from your first week', 'Redo a question you once got wrong', 'Finish one small task you keep putting off', 'Make a one-page summary of a whole topic', 'Study at a different time and see if it suits you', 'Look at next week’s work before class',
+      'Turn something in a day early', 'Mix two subjects in one session', 'Write down what distracts you and fix one thing', 'Do a timed practice test or quiz', 'Go through all your flashcards', 'Ask a classmate or teacher how they study', 'Spend 25 minutes on your weakest topic', 'Plan how you’ll get ready for your next exam', 'Compare your grades with day 14 and write what worked'] },
+    { id: 'sleep', t: 'Sleep and Water Reset', about: 'Simple steps for steadier nights and drinking more water.', d: [
+      'Log how long you slept last night', 'Log every glass of water today', 'Choose a bedtime you can really keep', 'Put a glass of water by your bed for the morning', 'Plug your phone in away from your bed', 'Have your last drink with caffeine before 2 PM', 'Make your bed as soon as you get up',
+      'Carry a water bottle all day', 'Dim the lights an hour before bed', 'Get some daylight within an hour of waking', 'Drink a glass of water before each meal', 'Do your night routine from start to finish', 'Swap one sugary drink for water', 'Change your sheets',
+      'Read a few pages instead of scrolling in bed', 'Get up at the same time as yesterday', 'Add lemon, cucumber or berries to your water', 'Write tomorrow’s to-dos down before bed so they leave your head', 'Keep your room cool and dark tonight', 'Skip late naps today', 'Drink most of your water before evening',
+      'Take five slow breaths once you’re in bed', 'Go to bed 15 minutes earlier', 'Have water ready before you sit down to study', 'Lie in at most one extra hour if it’s a day off', 'Do a slow stretch before bed', 'Go a whole evening with no screens for the last 30 minutes', 'Hit your bedtime tonight', 'Hit your water goal today', 'Look back at your sleep and water charts and pick what to keep'] },
+    { id: 'move', t: 'Move Every Day', about: 'Starts at 5 minutes and grows slowly. Take a rest day whenever you need one.', d: [
+      'Walk for 5 minutes', 'Stretch your neck, shoulders and back for 5 minutes', 'Dance to two songs', 'Walk for 10 minutes', 'Do 5 squats and 5 wall push-ups, twice', 'Stretch for 10 minutes', 'Easy day: a slow walk or rest',
+      'Walk for 12 minutes', 'Do 8 squats and 8 wall push-ups, twice', 'Clean one room to music', 'Follow a 10 minute beginner video', 'Walk for 15 minutes', 'Hold a plank for 15 seconds, three times', 'Easy day: gentle stretching or rest',
+      'Take the stairs or the long way today', 'Do 10 squats and 10 wall push-ups, twice', 'Dance for 10 minutes', 'Walk for 18 minutes', 'Follow a 15 minute beginner video', 'Stretch your legs and hips for 10 minutes', 'Easy day: a slow walk or rest',
+      'Walk for 20 minutes', 'Do 12 squats and 12 wall push-ups, twice', 'Hold a plank for 20 seconds, three times', 'Try a kind of movement you’ve never done', 'Walk somewhere pretty and take a photo', 'Follow a 20 minute video you like', 'Easy day: gentle stretching or rest', 'Do your favorite workout from this month', 'Walk for 25 minutes and be proud of it'] },
+    { id: 'write', t: '30 Days of Journaling', about: 'One question a day for your journal. A few lines is plenty.', d: [
+      'How do I feel today, in three words?', 'What made me smile this week?', 'What do I want 2027 to feel like?', 'What is taking up too much of my energy?', 'What am I good at that I don’t give myself credit for?', 'Who makes me feel safe and why?', 'What did I learn this week?',
+      'What would I do if I wasn’t scared?', 'What does my perfect ordinary day look like?', 'What habit is helping me most?', 'What do I need to let go of?', 'What was hard today and how did I handle it?', 'What am I looking forward to?', 'What would I tell myself from one year ago?',
+      'What does being organized give me?', 'What part of my home feels best to be in?', 'Which goal matters most to me right now?', 'What am I proud of at school?', 'What kind of friend am I?', 'What song or video matches my mood?', 'What do I keep putting off, and what is the first step?',
+      'What made me feel beautiful lately?', 'What do I want people to feel when they see my page?', 'When do I feel most like myself?', 'What do I need more of?', 'What is one brave thing I did?', 'What boundary do I want to keep?', 'What have I stopped worrying about?', 'What do I want to keep doing after this challenge?', 'How do I feel now compared with day 1?'] },
+  ],
+};
