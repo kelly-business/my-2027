@@ -9,14 +9,37 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400..500&family=Gelasio:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..500;1,6..96,400..500&family=Gelasio:wght@400;500;600&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="planner.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5C5 15.800 2.500 12.300 2.500 8.700C2.500 5.900 4.600 4 7 4C9.100 4 10.900 5.100 12 7C13.100 5.100 14.900 4 17 4C19.400 4 21.500 5.900 21.500 8.700C21.500 12.300 19 15.800 12 20.500Z"/></symbol>
 <symbol id="star" viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z"/></symbol>
+<symbol id="spark" viewBox="-52 -52 104 104"><path class="b" d="M0 0L0 -50Q3.2 -16.3 9 -9Z"/><path class="d" d="M0 0L9 -9Q20.3 -2.3 50 0Z"/><path class="c" d="M0 0L50 0Q16.3 3.2 9 9Z"/><path class="e" d="M0 0L9 9Q2.3 20.3 0 50Z"/><path class="d" d="M0 0L0 50Q-3.2 16.3 -9 9Z"/><path class="b" d="M0 0L-9 9Q-20.3 2.3 -50 0Z"/><path class="a" d="M0 0L-50 0Q-16.3 -3.2 -9 -9Z"/><path class="c" d="M0 0L-9 -9Q-2.3 -20.3 0 -50Z"/></symbol>
 </defs></svg>
+<div id="intro" role="dialog" aria-label="Welcome">
+<div class="glow"><svg class="sp s1" aria-hidden="true"><use href="#spark"/></svg><svg class="sp s2" aria-hidden="true"><use href="#spark"/></svg><svg class="sp s3" aria-hidden="true"><use href="#spark"/></svg><div class="in"><h2 id="inT"></h2><p>Your plans, your goals, your page.<br>All in one place.</p></div></div>
+<div class="door dl"><i></i></div><div class="door dr"><i></i></div>
+<div class="ask"><b class="seam"></b><small>My 2027</small><svg class="sp s1" aria-hidden="true"><use href="#spark"/></svg><svg class="sp s2" aria-hidden="true"><use href="#spark"/></svg><svg class="sp s3" aria-hidden="true"><use href="#spark"/></svg><h1>Ready to step into <em>your year?</em></h1><p>Everything you need is right here.</p><button type="button" id="letin">Let me in</button><b class="seam"></b></div>
+</div>
+<script>
+/* The entrance. It shows once each time the app is opened, then gets out of the way. Nothing inside the planner depends on it. */
+(() => {
+  const el = document.getElementById('intro'), app = ['frame', 'note'], root = document.documentElement;
+  let seen; try { seen = sessionStorage.getItem('in') } catch {}
+  if (seen || location.hash.startsWith('#add=')) return el.remove();
+  root.classList.add('lock');
+  let name = 'Kelly'; try { name = JSON.parse(localStorage.getItem('my2027'))['data/users/me/settings'].name ?? name } catch {}
+  const t = document.getElementById('inT'); t.textContent = name.trim() ? 'You\u2019re\u00a0in, ' : 'You\u2019re in.';
+  if (name.trim()) { const e = document.createElement('em'); e.textContent = name.trim() + '.'; t.append(e) }
+  let gone = false, on = false;
+  const end = () => { if (gone) return; gone = true; el.classList.add('out'); root.classList.remove('lock'); app.forEach(i => { const x = document.getElementById(i); if (x) x.inert = false }); setTimeout(() => el.remove(), 650) };
+  const open = () => { if (on) return; on = true; try { sessionStorage.setItem('in', '1') } catch {} el.classList.add('open'); setTimeout(end, 3300); setTimeout(() => el.addEventListener('click', end), 500) };
+  document.getElementById('letin').addEventListener('click', open);
+  addEventListener('DOMContentLoaded', () => { if (!gone) app.forEach(i => { const x = document.getElementById(i); if (x) x.inert = true }) });
+})();
+</script>
 <div id="note" role="status" hidden><div class="wrap" id="noteT"></div></div>
 <div id="frame"><p class="opening">Opening your planner</p></div>
 <footer class="pg on"><p><span>MY 2027</span><span>Made for small steps and big dreams.</span></p>Tap any line to edit or delete it.<br><button type="button" class="link" data-a="backup">Back up my planner</button> &nbsp; <button type="button" class="link" data-a="restore">Restore a backup</button><br><span id="lastb"></span><input type="file" id="rf" accept=".json,application/json" aria-label="Choose a backup file" hidden></footer>
