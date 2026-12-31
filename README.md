@@ -1,2 +1,3 @@
-# my-2027
-My 2027 planner app
+# My 2027
+
+A life planner that opens without internet. Everything you type stays on your own device.
