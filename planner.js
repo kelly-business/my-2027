@@ -18,7 +18,7 @@ const I={x:svg('<path d="M6 6l12 12M18 6L6 18"/>'),back:svg('<path d="M15 5l-7 7
 
 /* ---------- saved data ---------- */
 let items={}, days={}, cfg={}, ready=false, canSave=true, refs=null;
-const DEF={fol:2000,pr:10,fetch:0,mode:'auto',spark:true,name:'',hide:{}};
+const DEF={fol:2000,pr:10,fetch:0,mode:'auto',spark:true,name:'Kelly',hide:{},pet:true,petn:'Coco',petp:false,verse:true};
 const C=k=>cfg[k]??DEF[k];
 const store={items:{},days:{},cfg:{}}, pend={};           // store = what the database last said; pend = my changes on their way
 function rebuild(){
@@ -153,14 +153,14 @@ const chalStep=i=>{const x=nextDay(i),c=chalOf(i),on=i.last===T;return `<li clas
 const goingOn=()=>all('chal').filter(i=>nextDay(i)&&(!i.on||i.on<=T));
 
 /* ---------- folders ---------- */
-let at={day:T,week:wk(T),jour:T};
+let at={day:T,week:wk(T),jour:T,ag:T,cal:T};
 const FO=[
 {id:'todos',n:'To-Dos',p:'leo',g:0,tabs:[
  {id:'list',n:'To-dos',q:'todo',ph:'Add a to-do for today',b(){const a=all('todo'),o=a.filter(i=>!i.done).sort(byDate),pl=[...(C('hide').school?[]:[...all('study').filter(i=>!i.done&&i.on&&i.on<=T).map(i=>row(i,{c:done(i),sub:dot([i.cls,items[i.ex]&&'For '+items[i.ex].t])})),...studyOf(dt(T).getDay()).map(planRow)]),...(C('hide').goals?[]:goingOn().map(chalStep))],g=[['Today',o.filter(i=>i.on&&i.on<=T)],['Coming up',o.filter(i=>i.on>T)],['Anytime',o.filter(i=>!i.on)]].filter(x=>x[1].length);
   return (a.length?g.map(([n,l])=>`<h2 class="sec">${n}</h2>${rows(l.map(taskRow))}`).join('')||empty('All clear. Enjoy it.'):empty('Nothing here yet. Type a to-do above. To plan it for another day, tap it after you add it.'))+(pl.length?`<h2 class="sec">From my plans today</h2>${rows(pl)}`:'')+doneList(a.filter(i=>i.done).sort((x,y)=>x.done.localeCompare(y.done)),taskRow)}},
  {id:'reset',n:'Weekly reset',q:'reset',ph:'Add a reset step',b(){return `<h2 class="sec">Week of ${say(wk(T),{month:'long',day:'numeric'})}</h2>`+checklist('reset','r','w'+wk(T),'Build your reset once. The checks clear themselves every Sunday.')}}]},
 {id:'school',n:'School',p:'dot',g:0,tabs:[
- {id:'work',n:'Assignments',a:'asg',b(){const a=all('asg');return (a.length?rows(a.filter(i=>!i.done).sort(byDate).map(schoolRow))||empty('Everything is turned in. Nice.'):empty('No assignments yet. Add one with its due date and it will also show on your home page.'))+doneList(a.filter(i=>i.done),schoolRow,'Turned in')}},
+ {id:'work',n:'Assignments',a:'asg',b(){const a=all('asg');return (a.length?rows(a.filter(i=>!i.done).sort(byDate).map(schoolRow))||empty('Everything is turned in. Nice.'):empty('No assignments yet. Add one with its due date and it will also show on your dashboard.'))+doneList(a.filter(i=>i.done),schoolRow,'Turned in')}},
  {id:'exams',n:'Exams',a:'exam',b(){const a=all('exam'),st=all('study');return (a.length?rows(a.filter(i=>!i.done).sort(byDate).map(i=>{const l=st.filter(x=>x.ex===i.id);return row(i,{c:done(i),sub:dot([i.cls,rel(i.on),l.length?l.filter(x=>x.done).length+' of '+l.length+' study steps done':'',i.note?.slice(0,80)]),right:l.length?B('go','school','plan','See plan','pill'):B('explan',i.id,'','Make my plan','pill')})}))||empty('No exams coming up.'):empty('No exams yet. Add one with its date, then tap Make my plan and it will be split into steps for the days you have left.'))+doneList(a.filter(i=>i.done),schoolRow)}},
  {id:'plan',n:'Study plan',a:'study',b(){const a=all('study'),o=a.filter(i=>!i.done).sort(byDate),n=dt(T).getDay(),ex=id=>items[id]?.t,sr=i=>row(i,{c:done(i),off:i.done,sub:dot([rel(i.on),i.cls,ex(i.ex)&&'For '+ex(i.ex)])}),
   tot=PLANS.week.flatMap((_,x)=>studyOf(x)),dn=tot.filter(i=>D(W()).p?.[i.id]).length;
@@ -183,7 +183,7 @@ const FO=[
  {id:'pr',n:'PR received',a:'pr',b(){const a=all('pr').sort(byDate).reverse(),g=C('pr');return `<section class="panel card save">${ring(pct(a.length,g))}<div><span class="big">${a.length}</span><p>of ${num(g)} packages for 2027</p></div></section><div style="height:14px"></div>`+(a.length?rows(a.map(i=>row(i,{c:done(i),off:0,sub:dot([i.what,'Arrived '+low(i.on),i.done?'Video made':i.due?'Post by '+low(i.due):'Video not made yet'])}))):empty('No packages yet. When one arrives, add it here and check it off once you’ve made the video.'))}}]},
 {id:'goals',n:'Goals & Challenges',p:'wine',g:0,tabs:[
  {id:'list',n:'2027 goals',a:'goal',b(){const a=all('goal'),card=i=>`<section class="panel card">${B('open',i.id,'',`<h3>${esc(i.t)}</h3>`,'h')}<p>${dot([i.on?'By '+say(i.on,{month:'short',day:'numeric',year:'numeric'}):'',i.note])}</p>${+i.to>0?`<div class="meter"><i style="width:${pct(i.now,i.to)}%"></i></div><p>${num(i.now)} of ${num(i.to)}</p>`:''}<div class="foot">${+i.to>0?B('bump',i.id,'now','+1','pill','aria-label="Add one"'):''}${B('done',i.id,'',i.done?'Reopen':'I did it','pill')}</div></section>`;
-  return a.length?`<div class="grid">${a.filter(i=>!i.done).map(card).join('')}</div>`+(a.some(i=>i.done)?`<h2 class="sec">Achieved</h2><div class="grid">${a.filter(i=>i.done).map(card).join('')}</div>`:''):empty('No goals yet. Start with one that excites you. Followers and PR packages are already counted at the top of the page.')}},
+  return a.length?`<div class="grid">${a.filter(i=>!i.done).map(card).join('')}</div>`+(a.some(i=>i.done)?`<h2 class="sec">Achieved</h2><div class="grid">${a.filter(i=>i.done).map(card).join('')}</div>`:''):empty('No goals yet. Start with one that excites you. Followers and PR packages are already counted on your dashboard.')}},
  {id:'focus',n:'Monthly focus',b(){return `<div class="months">${Array.from({length:12},(_,m)=>{const k='2027-'+String(m+1).padStart(2,'0'),v=D('m'+k);return B('month',k,'',`<h3>${say(k+'-01',{month:'long'})}</h3><span>${esc(v.t||'Choose a focus')}</span>${v.note?`<small>${esc(v.note.slice(0,90))}</small>`:''}`,k===T.slice(0,7)?'now':'')}).join('')}</div>`}},
  {id:'thirty',n:'30-day challenges',a:'chal',b(){const a=all('chal').reverse(),have=new Set(a.map(i=>i.plan)),lib=PLANS.challenges.filter(c=>!have.has(c.id)),
   all30=(c,i)=>`<details><summary class="link" style="cursor:pointer;padding-block:12px">See all 30 days</summary><ul class="rows">${c.d.map((t,x)=>`<li class="r ${i?.d?.[x+1]?'off':''}"><p class="main" style="color:inherit"><span>${x+1}. ${esc(t)}</span></p></li>`).join('')}</ul></details>`;
@@ -216,57 +216,100 @@ const FO=[
  {id:'fetch',n:'Fetch points',a:'fet',b(){const l=all('fet').sort((x,y)=>(x.on||'').localeCompare(y.on||'')||x.c-y.c),n=l.at(-1),g=+C('fetch');return `<section class="panel card save">${ring(pct(n?.v,g))}<div><span class="big">${num(n?.v)}</span><p>${g?`of ${num(g)} for your next reward`:'points'}</p>${B('set','','',g?'Change reward goal':'Set a reward goal','link')}</div></section><div style="height:14px"></div>`+(l.length?rows(l.slice().reverse().slice(0,60).map(i=>row({...i,t:num(i.v)+' points'},{sub:dot([rel(i.on),i.note])}))):empty('Log your total from the Fetch app whenever you scan receipts.'))}}]}
 ];
 
-/* ---------- folder prints ---------- */
-const FP=(()=>{let n=7;const R=()=>(n=n*16807%2147483647)/2147483647,spots=(gx,gy,f)=>{let o='';for(let y=0,k=0;y<76+gy;y+=gy,k++)for(let x=k%2?-gx/2:0;x<104+gx;x+=gx)o+=f(x+(R()-.5)*gx*.35,y+(R()-.5)*gy*.35);return o};
-  const ros=(x,y,s,a,b)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(R()*360)|0}) scale(${(s*(.85+R()*.3)).toFixed(2)})"><ellipse rx="4.200" ry="3.400" fill="${a}"/><path d="M-5 1.500C-6-2-4-5-1-5.200M2-5C5-4.500 6-1.500 5 1M3.500 3.500C1.500 5.500-1.500 5.500-3 4" fill="none" stroke="${b}" stroke-width="2.700" stroke-linecap="round"/></g>`;
-  const dots=(gx,gy,r,c,j=0)=>{let o='';for(let y=5,k=0;y<76;y+=gy,k++)for(let x=(k%2?gx/2:0)+2;x<104;x+=gx)o+=`<circle cx="${(x+(R()-.5)*j).toFixed(1)}" cy="${(y+(R()-.5)*j).toFixed(1)}" r="${(r*(j?.75+R()*.5:1)).toFixed(1)}" fill="${c}"/>`;return o};
-  const bands=(c,g,w)=>{let o='';for(let x=-34;x<112;x+=g){const a=w*(.7+R()*.6),k=(R()-.5)*5;o+=`<path d="M${x+22} -2C${x+17+k} 22 ${x+12-k} 44 ${x} 75L${x+a} 75C${x+13+a-k} 46 ${x+18+a+k} 24 ${x+23+a*.5} -2Z" fill="${c}"/>`}return o};
-  const lat=()=>{let o='';for(let x=-80;x<110;x+=17)o+=`<path d="M${x} -2L${x+78} 76M${x+78} -2L${x} 76"/>`;return `<g stroke="#fbeccb" stroke-width="1.500">${o}</g>`};
-  const cow='<g fill="#1c1718"><path d="M4 6C10 1 19 3 20 10S13 21 7 19-2 11 4 6Z"/><path d="M33 20C41 15 50 21 48 30S38 41 31 36 27 24 33 20Z"/><path d="M66 13C73 10 82 14 80 22S69 31 63 27 60 16 66 13Z"/><path d="M12 39C19 36 26 42 23 50S11 57 6 52 5 42 12 39Z"/><path d="M56 43C65 38 74 44 71 53S57 63 50 58 48 47 56 43Z"/><path d="M87 36C94 32 104 36 103 46S91 56 85 51 81 40 87 36Z"/><path d="M27 62C34 59 41 63 40 74H22C21 68 22 64 27 62Z"/><path d="M78 65C84 61 93 65 93 75H74C73 70 74 67 78 65Z"/></g>';
-  return {leo:['#cf9a4f',spots(19,15,(x,y)=>ros(x,y,1.05,'#8d5a22','#20140f'))],dot:['#1c1718',dots(13,8.500,2.200,'#fff')],wine:['#86203f',''],zeb:['#fffdfd',bands('#1c1718',12.500,6)],pink:['#eeb3c6',spots(21,17,(x,y)=>ros(x,y,1.100,'#b85a7c','#5a1027'))],dal:['#fffdfd',dots(14,10,2.900,'#1c1718',5)],tig:['#d98a35',bands('#20140f',12,3)],cow:['#fffdfd',cow],lat:['#c98f3e',lat()]}})();
-const folder=p=>`<svg viewBox="0 0 100 72" aria-hidden="true"><g clip-path="url(#fc)"><rect width="100" height="72" fill="${FP[p][0]}"/>${FP[p][1]}<path d="M0 0H46V10H0Z" fill="#000" opacity=".1"/></g><path d="M7 .400H33C37 .400 38.800 1.700 40.200 5.200L41.200 7.700C42 9.600 43.300 10.400 45.500 10.400H93A6.600 6.600 0 0 1 99.600 17V65A6.600 6.600 0 0 1 93 71.600H7A6.600 6.600 0 0 1 .400 65V7A6.600 6.600 0 0 1 7 .400Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".800"/></svg>`;
+/* ---------- the looks of each folder (pictures are in the art folder) ---------- */
+const LOOK={todos:['📝','Today’s list & weekly reset'],school:['🎒','Homework, exams & grades'],channel:['🎬','Videos, brands & growth'],goals:['🏆','Dream big, 30 days at a time','Goals'],habits:['⏰','Little things, every day','Habits'],care:['🌷','Mood, water & skincare'],house:['🏡','Chores, meals & groceries'],money:['💳','Save for what you want'],fun:['🎀','Wishlist, bucket list & Fetch']};
+const ORDER=['todos','school','channel','goals','habits','care','house','money','fun'];
+const TILES=[['✨','2027 goals','goals','list'],['🔥','30-day challenges','goals','thirty'],['📖','Journal','care','journal'],['🧴','Skincare','care','skin'],['🌙','Night routine','habits','night'],['🎓','Grades','school','grades'],['✏️','Study plan','school','plan'],['💌','Brand outreach','channel','brands'],['📦','PR received','channel','pr'],['📈','Growth','channel','growth'],['🥣','Meal plan','house','meals'],['🛒','Groceries','house','list'],['🛍️','Wishlist','fun','wish'],['🌍','Bucket list','fun','bucket']];
+const QUICK=[['📝','To-do','todo'],['🎬','Video','video'],['📚','Assignment','asg'],['⏳','Exam','exam'],['🛒','Grocery','groc'],['🧺','Chore','chore'],['⏰','Habit','habit'],['✨','Goal','goal'],['💌','Brand','brand'],['📦','PR package','pr'],['📈','Followers','fol'],['🎓','Grade','grade'],['💳','Savings goal','save'],['🛍️','Wishlist','wish'],['🌍','Bucket list','buck']];
+const VERSES=[['Be still, and know that I am God.','Psalm 46:10'],['We love him, because he first loved us.','1 John 4:19'],['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24']];
+const IC={home:svg('<path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/>'),cal:svg('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.010M12 14h.010M15.500 14h.010M8.500 17h.010M12 17h.010"/>'),video:svg('<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4.300 9.800L3.600 6.900 19 3.700l.700 3M8.500 5.900l2 2.800M13.500 4.800l2 2.800M10.500 13v4l3.500-2Z"/>'),pen:svg('<path d="M5 19l1.200-4.500L16.500 4.200l3.300 3.300L9.500 17.800ZM14.500 6.200l3.300 3.300"/>'),gear:svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),pause:svg('<path d="M9 6v12M15 6v12"/>'),play:svg('<path d="M8 5.500v13l10.500-6.500Z"/>')};
 
-/* ---------- the page: the top stays, the open folder changes below it ---------- */
-let tab={},cur=null;
-const shown=()=>FO.filter(f=>!C('hide')[f.id]),where=()=>FO.find(f=>f.id===location.hash.slice(1))||shown()[0]||FO[0],tb=f=>f.tabs.find(t=>t.id===tab[f.id])||f.tabs[0];
+/* ---------- getting around: a top bar, a bar at the bottom, a menu, and one page at a time ---------- */
+let tab={},cur=null,page='',homeY=0;
+const shown=()=>ORDER.map(x=>FO.find(f=>f.id===x)).filter(f=>!C('hide')[f.id]),tb=f=>f.tabs.find(t=>t.id===tab[f.id])||f.tabs[0];
+const pageOf=()=>{const h=location.hash.slice(1);return h==='cal'||FO.some(f=>f.id===h)?h:'home'};
+const spot=()=>page==='care'&&tb(cur).id==='journal'?'journal':page;       // which button to light up
 function fill(el,h){                                         // redraws a part only when it changed, and keeps the keyboard's place
   if(!el||el._h===h)return;el._h=h;const a=document.activeElement,k=el.contains(a)?[a.dataset.a,a.dataset.id,a.dataset.x]:null,op=[...el.querySelectorAll('details')].map(d=>d.open);
   el.innerHTML=h;el.querySelectorAll('details').forEach((d,i)=>d.open=!!op[i]);
   if(k)[...el.querySelectorAll('button')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1]&&b.dataset.x===k[2])?.focus({preventScroll:true})}
+const here=k=>spot()===k?'aria-current="page"':'';
+const menuHTML=()=>{const hid=C('hide'),l=(id,x,e,n,k=id)=>B('go',id,x,`<i>${e}</i>${esc(n)}`,'',here(k)),f=id=>hid[id]?'':l(id,'',LOOK[id][0],FO.find(f=>f.id===id).n);
+  return `<div class="brand"><span aria-hidden="true">27</span><p>MY<br><em>2027</em></p></div><nav aria-label="All pages"><p class="eye">Today &amp; planning</p>${l('home','',IC.home,'Dashboard')}${l('cal','',IC.cal,'Calendar')}${f('todos')}${f('school')}${f('goals')}${l('care','journal','📖','Journal','journal')}<p class="eye">Life collections</p>${['channel','habits','care','house','money','fun'].map(f).join('')}</nav><div class="low">${B('search','','',`<i>${I.find}</i>Search`)}${B('set','','',`<i>${IC.gear}</i>Personalize &amp; settings`)}<p class="who"><span aria-hidden="true">✨</span><b>${esc(C('name')||'My planner')}</b><small>Private edition</small></p></div>`};
+function chrome(){
+  fill($('#side'),menuHTML());
+  fill($('#bot'),[['home','',IC.home,'Dashboard','home'],['cal','',IC.cal,'Calendar','cal'],C('hide').channel?['todos','',IC.pen,'To-Dos','todos']:['channel','',IC.video,'Channel','channel'],['care','journal',IC.pen,'Journal','journal']].map(([id,x,i,n,k])=>B('go',id,x,i+`<span>${n}</span>`,'',here(k))).join('')+B('menu','','',IC.menu+'<span>More</span>'))}
+const left=t=>{const k=t.q||t.a;return k&&!['fol','fet','grade','skin','night','stud','reset','habit'].includes(k)?all(k).filter(i=>k==='video'?i.st!=='Posted':k==='chore'?!chorePer(i):!i.done).length:0};
 function nav(){
-  flushJ();const f=cur=where(),t=tb(f),k=K[t.a],k2=K[t.a2];charts={};
-  if(!$('#open'))$('#frame').innerHTML=`<div class="wrap page"><div><div class="mast"><span>My 2027</span><span>${B('search','','','Search')}${B('set','','','Settings')}</span></div>
-   <h1 id="hi"></h1><p class="date" id="dt"></p><div class="stats" id="stats"></div><p class="ban" id="ban" hidden></p><div id="ess"></div><div id="fold"></div></div><main class="card0" id="open"></main></div>`;
-  $('#open').innerHTML=`<h2>${esc(f.n)}</h2>${f.tabs.length>1?`<div class="tabs" role="tablist">${f.tabs.map(x=>B('tab','',x.id,x.n,'',`role="tab" aria-selected="${x===t}"`)).join('')}</div>`:''}
-   ${t.q?`<div class="addbar"><form class="quick" data-k="${t.q}"><input id="q" aria-label="${t.ph}" placeholder="${t.ph}" autocomplete="off" maxlength="300"><button>Add</button></form></div>`:''}${k?`<div class="addbar act" style="justify-content:start">${B('new',t.a,'',t.a==='fol'?'Log followers':t.a==='fet'?'Log points':'Add '+(/^[aeiou]/.test(k.n)?'an ':'a ')+k.n,'btn','style="flex:none"')}${k2?B('new',t.a2,'','Add a '+k2.n,'btn soft'):''}</div>`:''}
-   ${t.id==='journal'?pager(rel(at.jour),'pjour')+`<textarea class="jr" id="j" aria-label="Journal entry" placeholder="How was today?" maxlength="20000"></textarea><p class="st" id="js"></p>`:''}<div class="body" id="body"${t.q||k||t.id==='journal'?'':' style="margin-top:16px"'}></div>`;
-  if(t.id==='journal')$('#j').value=D(at.jour).j||'';
-  const ts=$('.tabs'),on=ts?.querySelector('[aria-selected=true]');if(on)ts.scrollLeft=on.offsetLeft-ts.offsetLeft-(ts.clientWidth-on.offsetWidth)/2;
+  flushJ();if(page==='home')homeY=scrollY;page=pageOf();const f=cur=FO.find(f=>f.id===page)||null;charts={};
+  if(!$('#view'))$('#frame').innerHTML=`<header class="top"><div>${B('menu','','',IC.menu,'ib','aria-label="Open the menu"')}${B('go','home','','My 2027','name')}<span class="ok">Saved</span>${B('search','','',I.find,'ib','aria-label="Search"')}${B('quick','','','+ Quick add','btn')}</div></header><aside id="side"></aside><main id="view"></main><nav id="bot" aria-label="Main pages"></nav>`;
+  const v=$('#view');v.className=page==='home'?'home':page==='cal'?'calp':'fp';
+  if(page==='home')v.innerHTML=['hero','ban','pet','fold','next','agenda','ess','water','nums','verse','coll'].map(x=>`<div id="${x}"></div>`).join('');
+  else if(page==='cal')v.innerHTML='<div id="calh"></div><div id="calg"></div><div id="cald"></div>';
+  else{const t=tb(f),k=t.q||t.a,k2=K[t.a2],nm=k&&(['fol','fet'].includes(t.a)?'+ Log':'+ New');
+   v.innerHTML=`<div class="ph on"><img src="art/${f.p}.webp" alt="" width="72" height="67"><div><p class="eye">My 2027 collection</p><h1>${esc(f.n)}</h1></div>${k?B('new',k,'',nm,'btn',`aria-label="New ${K[k].n}"`):''}</div>
+   <section class="card0">${f.tabs.length>1?`<div class="tabs" role="tablist">${f.tabs.map(x=>B('tab','',x.id,x.n+` <small data-n="${x.id}"></small>`,'',`role="tab" aria-selected="${x===t}"`)).join('')}</div>`:''}
+   <h2 class="tt">${t.n}</h2>${t.q?`<div class="addbar"><form class="quick" data-k="${t.q}"><input id="q" aria-label="${t.ph}" placeholder="${t.ph}" autocomplete="off" maxlength="300"><button class="btn">Add</button></form></div>`:''}${k2?`<div class="addbar act" style="justify-content:start">${B('new',t.a2,'','+ Add a '+k2.n,'btn soft')}</div>`:''}
+   ${t.id==='journal'?pager(rel(at.jour),'pjour')+`<textarea class="jr" id="j" aria-label="Journal entry" placeholder="How was today?" maxlength="20000"></textarea><p class="st" id="js"></p>`:''}<div class="body" id="body"></div></section>`;
+   if(t.id==='journal')$('#j').value=D(at.jour).j||''}
   paint()
 }
-function top0(){
-  const h=new Date().getHours(),nm=C('name').trim(),hid=C('hide');
-  $('#hi').textContent=(h>=4&&h<12?'Good morning':h>=12&&h<17?'Good afternoon':'Good evening')+(nm?', '+nm:'')+'.';
-  $('#dt').textContent=say(T,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  const td=all('todo').filter(i=>!i.done&&i.on&&i.on<=T).length,up=nextUp().filter(i=>i.on>=T),n=up[0],days_=n?Math.round((dt(n.on)-dt(T))/864e5):0,s=(a,id,x,v,l)=>B(a,id,x,`<b>${v}</b><span>${l}</span>`);
-  fill($('#stats'),(hid.channel?'':s('new','fol','',num(folNow()),`of ${num(C('fol'))} followers`)+s('new','pr','',num(all('pr').length),`of ${num(C('pr'))} PR packages`))+s('go','todos','list',td,td===1?'to-do left today':'to-dos left today')
-   +(hid.school?s('go','goals','list',all('goal').filter(i=>i.done).length,'goals achieved'):n?s('go','school',n.kind==='exam'?'exams':'work',days_,`${days_===1?'day':'days'} to ${esc(n.t.length>34?n.t.slice(0,32)+'…':n.t)}`):s('go','school','work',0,'school due dates')));
-  const m=D('m'+T.slice(0,7)).t,fu=all('brand').filter(i=>i.fu&&i.fu<=T&&i.st==='Emailed').length,b=[...(hid.school?[]:up.filter(i=>i.on<=plus(T,3)).slice(0,2).map(i=>`${i.t} is ${i.kind==='exam'?'':'due '}${rel(i.on).replace(/^To/,'to')}.`)),fu&&!hid.channel?`${fu} ${fu===1?'brand is':'brands are'} ready for a follow-up.`:'',m?say(T,{month:'long'})+' focus: '+m+(/[.!?]$/.test(m)?'':'.'):''].filter(Boolean).join(' ');
-  $('#ban').hidden=!b;$('#ban').textContent=b;
-  const hb=all('habit'),dn=hb.filter(i=>D(T).h?.[i.id]).length;
-  fill($('#ess'),hid.habits?'':`<div class="lab"><span>Daily essentials</span><span>${hb.length?dn+' of '+hb.length+' done':''}</span></div><div class="ess">${hb.map((i,x)=>B('tick',i.id,'h|'+T,`<span>${String(x+1).padStart(2,'0')}</span><i>${esc(i.t)}</i>${box}`,'',`role="checkbox" aria-checked="${!!D(T).h?.[i.id]}" aria-label="${esc(i.t)}"`)).join('')||B('go','habits','habits','Choose your daily habits','more')}</div>`);
-  fill($('#fold'),['My plans','My life'].map((l,g)=>[l,['todos','school','goals','channel','habits','care','house','money','fun'].map(x=>shown().find(f=>f.id===x)).filter(f=>f&&f.g===g)]).filter(x=>x[1].length).map(([l,a])=>`<div class="lab"><span>${l}</span></div><nav class="fold" aria-label="${l}">${a.map(f=>B('go',f.id,'',folder(f.p)+`<span>${esc(f.n)}</span>`,'',f===cur?'aria-current="true"':'')).join('')}</nav>`).join(''))
+
+/* what is on a day, for the agenda and the calendar */
+const isDone=i=>i.kind==='video'?i.st==='Posted':!!i.done, DAYK={todo:'To-do',asg:'Assignment due',exam:'Exam',study:'Study',video:'Video',goal:'Goal',buck:'Bucket list',save:'Savings goal',brand:'Follow up with this brand',pr:'Make this PR video'};
+const onDay=i=>i.kind==='brand'?(['Emailed','Replied'].includes(i.st)?i.fu:''):i.kind==='pr'?i.due:DAYK[i.kind]?i.on:'';
+const folderOf=i=>K[i.kind].at[0];
+function dayItems(d){return Object.entries(items).map(([id,i])=>({...i,id})).filter(i=>DAYK[i.kind]&&!C('hide')[folderOf(i)]).filter(i=>{const o=onDay(i);return o===d||d===T&&o&&o<T&&!isDone(i)&&['todo','asg','video','study'].includes(i.kind)}).sort((a,b)=>isDone(a)-isDone(b)||a.c-b.c)}
+const dayRow=i=>row(i,{c:i.kind==='video'?ck('vtick',i.id,'',isDone(i),'Posted: '+i.t):['brand','save'].includes(i.kind)?`<span class="ck em" aria-hidden="true">${LOOK[folderOf(i)][0]}</span>`:done(i),off:isDone(i),sub:dot([i.kind==='video'?(isDone(i)?'Posted':['Edited','Scheduled'].includes(i.st)?'Video to post':'Video to make'):DAYK[i.kind],i.cls,onDay(i)<T&&!isDone(i)?'From '+low(onDay(i)):''])});
+function plansFor(d){if(d!==T)return '';const h=C('hide'),n=h.school?0:studyOf(dt(T).getDay()).filter(i=>!D(W()).p?.[i.id]).length,c=h.goals?0:goingOn().filter(i=>i.last!==T).length,l=[n&&count(n,'study session'),c&&count(c,'challenge')].filter(Boolean);return l.length?`<p class="also">${B('go','todos','list','Also today: '+l.join(' and ')+' ›','link')}</p>`:''}
+const count=(n,w)=>n+' '+w+(n===1?'':'s');
+
+/* the dashboard, one card at a time */
+const head=(eye,t,right='',cls='')=>`<div class="hd ${cls}"><div><p class="eye">${eye}</p><h2>${t}</h2></div>${right}</div>`;
+const cups=v=>{const w=v.water||0,c=v.cup;return c&&(c.a||0)+(c.b||0)===w?[c.a||0,c.b||0]:[Math.min(4,w),Math.max(0,w-4)]};
+const tumbler=(n,x)=>{const y=106-n*20.500,a=x?['#eeb3c6','#b85a7c']:['#86203f','#4f0f22'];return `<svg viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="tg${x}"><stop offset="0" stop-color="${a[1]}"/><stop offset=".35" stop-color="${a[0]}"/><stop offset=".52" stop-color="#fff" stop-opacity=".9"/><stop offset=".62" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient><clipPath id="tc${x}"><path d="M20 26H76L67 112Q66 117 61 117H35Q30 117 29 112Z"/></clipPath></defs><path d="M52 4L49 24" stroke="${a[0]}" stroke-width="5" stroke-linecap="round"/><path d="M74 44H88Q97 44 96 53L92 80Q91 88 83 88H70" fill="none" stroke="${a[1]}" stroke-width="9" stroke-linejoin="round"/><g clip-path="url(#tc${x})"><rect width="110" height="130" fill="${a[0]}" opacity=".22"/><rect y="${y}" width="110" height="130" fill="url(#tg${x})"/>${n&&n<4?`<path d="M0 ${y}Q25 ${y-4} 48 ${y}T110 ${y}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`:''}</g><path d="M20 26H76L67 112Q66 117 61 117H35Q30 117 29 112Z" fill="none" stroke="${a[1]}" stroke-width="1.500" opacity=".6"/><rect x="15" y="17" width="66" height="11" rx="4" fill="${a[1]}"/><path d="M48 80c-7-5-10-8-10-12 0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 4-3 7-10 12Z" fill="#f3d59a"/></svg>`};
+const HOME={
+ hero(){const h=new Date().getHours(),nm=C('name').trim();return `<section class="hero"><img src="art/hero.webp" alt=""><div><p class="eye">${say(T,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</p><h1>Good ${h>=4&&h<12?'morning':h>=12&&h<17?'afternoon':'evening'}${nm?`, <em>${esc(nm)}.</em>`:'.'}</h1><p>One small step at a time.</p>${B('go','cal','','Plan my day <span aria-hidden="true">✦</span>','btn')}</div></section>`},
+ ban(){const hid=C('hide'),up=nextUp().filter(i=>i.on>=T),m=D('m'+T.slice(0,7)).t,fu=all('brand').filter(i=>i.fu&&i.fu<=T&&i.st==='Emailed').length,
+  b=[...(hid.school?[]:up.filter(i=>i.on<=plus(T,3)).slice(0,2).map(i=>`${i.t} is ${i.kind==='exam'?'':'due '}${rel(i.on).replace(/^To/,'to')}.`)),fu&&!hid.channel?`${fu} ${fu===1?'brand is':'brands are'} ready for a follow-up.`:'',m?say(T,{month:'long'})+' focus: '+m+(/[.!?]$/.test(m)?'':'.'):''].filter(Boolean).join(' ');return b?`<p class="ban">${esc(b)}</p>`:''},
+ pet(){if(!C('pet'))return '';const n=esc(C('petn')||'Coco');return `<section class="card nook">${`<div class="hd"><h2><span class="hb" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span>${n}’s corner</h2><span class="two2">${B('petp','','',C('petp')?IC.play:IC.pause,'sq',`aria-label="${C('petp')?'Let '+n+' walk':'Pause '+n}"`)}${B('set','','',IC.gear,'sq','aria-label="Change the name or hide this"')}</span></div>`}<div class="stage ${C('petp')?'still':''}"><div class="walk"><img src="art/kit.webp" alt="${n}, a small plush leopard kitten with a bow" width="300" height="275"></div><span class="toy" aria-hidden="true"></span><p id="says" role="status"></p></div><div class="three">${B('pet','','pet','♡ Pet','sq')}${B('pet','','play','Play','sq')}${B('pet','','treat','Treat','sq')}</div></section>`},
+ fold(){return `<section>${head('My folders','Your essentials',B('set','','','✦ Customize','btn tan'),'on')}<nav class="fold" aria-label="My folders">${[...shown().map(f=>[f.id,'',f.p,LOOK[f.id][0],LOOK[f.id][2]||f.n,LOOK[f.id][1]]),...(C('hide').care?[]:[['care','journal','sat','📖','Journal','Write about my day']])].map(([id,x,p,e,n,d])=>B('go',id,x,`<img src="art/${p}.webp" alt="" width="432" height="400"><span class="chip" aria-hidden="true">${e}</span><span class="plate"><b>${esc(n)}</b><small>${d}</small></span>`)).join('')}</nav></section>`},
+ next(){const hid=C('hide'),v=hid.channel?null:all('video').filter(i=>i.st!=='Posted'&&i.on&&i.on>=T).sort(byDate)[0],n=hid.school?null:nextUp().filter(i=>i.on>=T)[0],i=v||n;return i?B('go',folderOf(i),i===v?'videos':i.kind==='exam'?'exams':'work',`<span class="chip" aria-hidden="true">${LOOK[folderOf(i)][0]}</span><span><b>${esc(i.t)}</b><small>${i===v?(['Edited','Scheduled'].includes(i.st)?'Next video to post':'Next video to make'):i.kind==='exam'?'Next exam':'Next due'} · ${rel(i.on)}</small></span><em>${i===v?'Videos':'School'} ›</em>`,'card nx'):''},
+ agenda(){const l=dayItems(at.ag),n=l.filter(isDone).length;return `<section class="card">${head(at.ag===T?'Today':say(at.ag),'Daily agenda',B('newon','todo',at.ag,'+ Add task','btn tan'))}<div class="strip">${[-2,-1,0,1,2,3,4].map(x=>{const d=plus(T,x);return B('ag',d,'',`<small>${say(d,{weekday:'short'})}</small>${dt(d).getDate()}`,'',`aria-pressed="${d===at.ag}" aria-label="${say(d,{weekday:'long',month:'long',day:'numeric'})}"`)}).join('')}</div>${l.length?rows(l.map(dayRow)):`<p class="empty">A little room to breathe. Nothing planned.</p>`}${plansFor(at.ag)}<div class="ft"><span>${n} of ${l.length} done</span>${B('go','cal',at.ag,'Full calendar','link')}</div></section>`},
+ ess(){if(C('hide').habits)return '';const hb=all('habit'),dn=hb.filter(i=>D(T).h?.[i.id]).length;return `<section class="card">${head('Daily ritual','My habits',hb.length?`<p class="sum"><b>${dn}</b> / ${hb.length}</p>`:'')}${hb.length?`<div class="meter"><i style="width:${pct(dn,hb.length)}%"></i></div><div class="ess">${hb.map(i=>B('tick',i.id,'h|'+T,`${box}<span>${esc(i.t)}</span>`,'',`role="checkbox" aria-checked="${!!D(T).h?.[i.id]}" aria-label="${esc(i.t)}"`)).join('')}</div>`:B('go','habits','habits','Choose my daily habits','btn tan wide')}</section>`},
+ water(){if(C('hide').care)return '';const v=D(T),c=cups(v),w=v.water||0;return `<section class="card">${head('Daily ritual','Hydration',`<p class="sum"><b>${w}</b> / 8 glasses</p>`)}<div class="meter"><i style="width:${pct(w,8)}%"></i></div><div class="cups">${[0,1].map(x=>`<div class="cup">${B('cup',x,'full',tumbler(c[x],x),'',`aria-label="Finish cup ${x+1}"`)}<h3>Cup ${x+1}</h3><b>${c[x]} / 4 glasses</b><div>${B('cup',x,-1,'−1','sq',`aria-label="Take a glass from cup ${x+1}" ${c[x]?'':'disabled'}`)}${B('cup',x,1,'+1 glass','sq',c[x]<4?'':'disabled')}</div></div>`).join('')}</div><p class="hint">Tap a cup to finish it.</p>${B('go','care','day',`<span aria-hidden="true">👟</span><span><b>Movement &amp; sleep</b><small>${v.mv?v.mv+' minutes moved today':'Log how you moved and slept'}</small></span><em>Open</em>`,'nx in')}</section>`},
+ nums(){const h=C('hide'),a=all('save').filter(i=>!(i.now>=i.to)).concat(all('save').filter(i=>i.now>=i.to)).slice(0,3),fo=folNow(),pr=all('pr').length;if(h.channel&&h.money)return '';
+  return `<section class="card">${h.channel?'':head('My channel','My numbers')+`<div class="tiles">${B('new','fol','',`<small>Followers</small><b>${num(fo)}</b><i class="meter"><i style="width:${pct(fo,C('fol'))}%"></i></i><small>of ${num(C('fol'))}</small>`)}${B('new','pr','',`<small>PR packages</small><b>${num(pr)}</b><i class="meter"><i style="width:${pct(pr,C('pr'))}%"></i></i><small>of ${num(C('pr'))}</small>`)}</div>${B('go','channel','','Open my channel','btn tan wide')}`}${h.money?'':`<div class="hd ${h.channel?'':'rule'}"><p class="eye">My savings goals</p>${B('go','money','','View goals →','link')}</div>${a.length?a.map(i=>B('open',i.id,'',`<span class="chip" aria-hidden="true">💳</span><span><b>${esc(i.t)}</b><i class="meter"><i style="width:${pct(i.now,i.to)}%"></i></i></span><small>${money(i.now)} of ${money(i.to)}</small>`,'sv')).join(''):B('new','save','','+ Add your first savings goal','btn tan wide')}`}</section>`},
+ verse(){if(!C('verse'))return '';const v=VERSES[Math.round(dt(T)/864e5)%VERSES.length];return `<section class="card verse"><p class="eye">A moment with God</p><blockquote>“${v[0]}”</blockquote><p>${v[1]} (KJV)</p>${B('go','care','journal','Open my journal','btn tan')}</section>`},
+ coll(){const h=C('hide');return `<section>${head('Quick links','Your collections','','on')}<nav class="coll" aria-label="Quick links">${TILES.filter(t=>!h[t[2]]).map(t=>B('go',t[2],t[3],`<i aria-hidden="true">${t[0]}</i>${t[1]}`,'card')).join('')}</nav></section>`}
+};
+
+/* the calendar */
+const DOTK=i=>i.kind==='video'||i.kind==='brand'||i.kind==='pr'?'v':['asg','exam','study'].includes(i.kind)?'s':i.kind==='todo'?'t':'o';
+function calPaint(){
+  const d0=at.cal.slice(0,8)+'01',first=wk(d0),m=at.cal.slice(0,7),by={},h=C('hide');for(const i of Object.values(items)){const o=DAYK[i.kind]&&!h[folderOf(i)]&&onDay(i);if(o)(by[o]??=[]).push(i)}
+  const n=Math.ceil((dt(d0).getDay()+new Date(+m.slice(0,4),+m.slice(5),0).getDate())/7)*7;
+  fill($('#calh'),`<div class="ph on"><div><p class="eye">Today &amp; planning</p><h1>${say(d0,{month:'long',year:'numeric'})}</h1></div><div class="mv">${B('cmon','',-1,I.back,'sq','aria-label="Month before"')}${B('calday',T,'','Today','sq')}${B('cmon','',1,I.next,'sq','aria-label="Next month"')}</div></div>`);
+  fill($('#calg'),`<section class="card"><div class="mon wd" aria-hidden="true">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mon">${Array.from({length:n},(_,x)=>{const d=plus(first,x),l=by[d]||[];return B('calday',d,'',`<b>${dt(d).getDate()}</b><span class="dots">${l.slice(0,3).map(i=>`<i class="${DOTK(i)}"></i>`).join('')}</span>${l.slice(0,2).map(i=>`<small>${esc(i.t)}</small>`).join('')}`,(d.slice(0,7)===m?'':'out ')+(d===T?'now':''),`aria-pressed="${d===at.cal}" aria-label="${say(d,{weekday:'long',month:'long',day:'numeric'})}, ${l.length?count(l.length,'thing'):'nothing'} planned"`)}).join('')}</div><p class="key"><span><i class="v"></i>Videos</span><span><i class="t"></i>To-dos</span><span><i class="s"></i>School</span><span><i class="o"></i>Other</span></p></section>`);
+  const l=dayItems(at.cal),e=D(at.cal).m||{},ml=[['Breakfast',e.b],['Lunch',e.l],['Dinner',e.d]].filter(y=>y[1]);
+  fill($('#cald'),`<section class="card">${head(at.cal===T?'Today':say(at.cal,{weekday:'long'}),say(at.cal,{month:'long',day:'numeric'}))}<div class="act addbar">${B('newon','todo',at.cal,'+ To-do','btn')}${h.channel?'':B('newon','video',at.cal,'+ Video','btn soft')}${h.school?'':B('newon','asg',at.cal,'+ School','btn soft')}</div>${l.length?rows(l.map(dayRow)):'<p class="empty">Nothing planned for this day yet.</p>'}${plansFor(at.cal)}${ml.length?`<h3 class="sec">Meals</h3>${rows(ml.map(y=>`<li class="r">${B('meal',at.cal,'',`<span>${esc(y[1])}</span><small>${y[0]}</small>`,'main')}</li>`))}`:''}</section>`)
 }
 function paint(){                                            // never touches a box being typed in
-  const el=$('#body');if(!el)return;document.documentElement.dataset.mode=C('mode');try{localStorage.setItem('mode',C('mode'))}catch{}
-  top0();charts={};const h=!ready&&!Object.keys(items).length?empty('Opening your planner…'):tb(cur).b();
+  if(!$('#view'))return;document.documentElement.dataset.mode=C('mode');try{localStorage.setItem('mode',C('mode'))}catch{}
+  chrome();charts={};
   $('#classes').innerHTML=[...new Set([...all('course').map(i=>i.t),...['asg','exam','study','grade'].flatMap(k=>all(k).map(i=>i.cls))].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
-  const j=$('#j');if(j&&j!==document.activeElement&&!jt)j.value=D(at.jour).j||'';
-  if(el._h!==h){fill(el,h);draw()}
+  if(page==='home')for(const k in HOME)fill($('#'+k),HOME[k]());
+  else if(page==='cal')calPaint();
+  else{const el=$('#body');if(!el)return;const h=!ready&&!Object.keys(items).length?empty('Opening your planner…'):tb(cur).b();
+   cur.tabs.forEach(t=>{const e=document.querySelector(`[data-n="${t.id}"]`),n=left(t);if(e)e.textContent=n||''});
+   const j=$('#j');if(j&&j!==document.activeElement&&!jt)j.value=D(at.jour).j||'';
+   if(el._h!==h){fill(el,h);draw()}}
+  document.body.dataset.p=page
 }
-const toOpen=()=>{const o=$('#open');if(innerWidth<960||o.getBoundingClientRect().top<0)o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
-function go(id,x){if(x)tab[id]=x;if(location.hash.slice(1)!==id)location.hash=id;nav();toOpen()}
-addEventListener('hashchange',()=>{if(incoming()||where()===cur)return;if(dlg.open)dlg.close();nav()});
+const toOpen=()=>scrollTo(0,0);
+function go(id,x){if(id==='cal')at.cal=x||T;else if(id!=='home')tab[id]=x||undefined;const h=id==='home'?'':'#'+id;if(location.hash!==h){if(page==='home')homeY=scrollY;h?location.hash=h:history.pushState(null,'',location.pathname+location.search)}nav();toOpen()}
+addEventListener('popstate',()=>{if(!location.hash&&page!=='home'&&ready){if(dlg.open)dlg.close();nav();scrollTo(0,homeY)}});
+addEventListener('hashchange',()=>{if(incoming()||pageOf()===page)return;const y=homeY;if(dlg.open)dlg.close();nav();scrollTo(0,page==='home'?y:0)});
 
 /* journal saves itself a moment after typing stops */
 let jt=0;
@@ -290,7 +333,7 @@ function sheet(s){                                           // s: {title, field
 }
 const readF=()=>{const o={};for(const[k,,t]of sh.fields){const v=$('#f_'+k).type==='checkbox'?$('#f_'+k).checked:$('#f_'+k).value.trim();if(t==='number'){const n=v.replace(/[$,%\s]/g,'');if(n===''){o[k]=null;continue}if(isNaN(n)||+n<0){fail('Please use a plain number for that.','f_'+k);return null}o[k]=+n}else o[k]=t==='url'&&v&&!/^https?:/i.test(v)?'https://'+v:v}return o};
 const fail=(m,id)=>{$('#er').hidden=false;$('#er').textContent=m;$('#'+id)?.focus()};
-function openItem(kind,id,from){const k=K[kind],i=id&&items[id];const src=from&&items[from],v=i||{...(START[kind]?.()||{}),...(src?kind==='pr'?{t:src.t}:{t:'Study for '+src.t,cls:src.cls,on:T}:{})};
+function openItem(kind,id,from,on){const k=K[kind],i=id&&items[id];const src=from&&items[from],v=i||{...(START[kind]?.()||{}),...(on?{on}:{}),...(src?kind==='pr'?{t:src.t}:{t:'Study for '+src.t,cls:src.cls,on:T}:{})};
   sheet({kind,id,title:i?'Edit '+k.n:kind==='fol'?'Log followers':kind==='fet'?'Log Fetch points':'New '+k.n,fields:k.f,vals:v,del:!!i,save(o){
     const main=k.f[0][0];if(main==='t'?!o.t:o[main]==null)return fail(main==='t'?'Give it a name first.':'Add a number first.','f_'+main);
     if(kind==='grade'&&(o.got==null||!o.of))return fail('Add your score and what it was out of.','f_got');
@@ -299,19 +342,28 @@ function openItem(kind,id,from){const k=K[kind],i=id&&items[id];const src=from&&
     const was=folNow(),wp=all('pr').length;if(!(i?edit(id,o):add(kind,o)))return;dlg.close();
     if(kind==='fol'&&was<C('fol')&&folNow()>=C('fol'))party(0,'You hit '+num(C('fol'))+' followers!');
     else if(kind==='pr'&&!i)party(0,wp+1>=C('pr')&&wp<C('pr')?'That’s your PR goal reached!':'A package! That’s '+(wp+1)+'.');
-    else if(kind==='save'&&o.now>=o.to&&!(i?.now>=i?.to))party(0,'Savings goal reached!')
+    else if(kind==='save'&&o.now>=o.to&&!(i?.now>=i?.to))party(0,'Savings goal reached!');
+    else if(!i&&cur?.id!==k.at[0]&&!(page==='cal'&&on))toast('Added to '+FO.find(f=>f.id===k.at[0]).n+'.','See it',()=>go(...k.at))
   }})}
-function settings(){const n=[['fol','Follower goal','number'],['pr','PR package goal','number'],['fetch','Fetch points goal','number'],['mode','Colors','select',['Match my phone or computer','Light','Dark']],['spark','Little celebrations when I finish','check'],...FO.map(f=>['show_'+f.id,f.n,'check']),['name','Your first name']],ms=['auto','light','dark'],v={fol:C('fol'),pr:C('pr'),fetch:C('fetch')||'',mode:n[3][3][ms.indexOf(C('mode'))],spark:C('spark'),name:C('name')};FO.forEach(f=>v['show_'+f.id]=!C('hide')[f.id]);
-  sheet({kind:'_set',title:'Settings',fields:n,vals:v,html:`${field(n.at(-1),v.name)}<div class="two">${n.slice(0,2).map(f=>field(f,v[f[0]])).join('')}</div>${n.slice(2,5).map(f=>field(f,v[f[0]])).join('')}<div class="f">Folders to show<div class="two" style="gap:0 12px">${n.slice(5,-1).map(f=>field(f,v[f[0]])).join('')}</div><small>Hiding a folder keeps everything in it.</small></div>`,
-   save(o){const hide={};FO.forEach(f=>hide[f.id]=!o['show_'+f.id]);if(put('cfg','main',{fol:o.fol||DEF.fol,pr:o.pr||DEF.pr,fetch:o.fetch||0,mode:ms[n[3][3].indexOf(o.mode)],spark:o.spark,name:o.name,hide})){dlg.close();nav()}}})}
+function settings(){const n=[['fol','Follower goal','number'],['pr','PR package goal','number'],['fetch','Fetch points goal','number'],['mode','Colors','select',['Match my phone or computer','Light','Dark']],['spark','Little celebrations when I finish','check'],['pet','Kitten on my dashboard','check'],['verse','Bible verse on my dashboard','check'],['petn','Kitten’s name'],...FO.map(f=>['show_'+f.id,f.n,'check']),['name','Your first name']],ms=['auto','light','dark'],v={fol:C('fol'),pr:C('pr'),fetch:C('fetch')||'',mode:n[3][3][ms.indexOf(C('mode'))],spark:C('spark'),name:C('name'),pet:C('pet'),verse:C('verse'),petn:C('petn')};FO.forEach(f=>v['show_'+f.id]=!C('hide')[f.id]);
+  sheet({kind:'_set',title:'Settings',fields:n,vals:v,html:`${field(n.at(-1),v.name)}<div class="two">${n.slice(0,2).map(f=>field(f,v[f[0]])).join('')}</div>${n.slice(2,8).map(f=>field(f,v[f[0]])).join('')}<div class="f">Folders to show<div class="two" style="gap:0 12px">${n.slice(8,-1).map(f=>field(f,v[f[0]])).join('')}</div><small>Hiding a folder keeps everything in it.</small></div>`,
+   save(o){const hide={};FO.forEach(f=>hide[f.id]=!o['show_'+f.id]);if(put('cfg','main',{fol:o.fol||DEF.fol,pr:o.pr||DEF.pr,fetch:o.fetch||0,mode:ms[n[3][3].indexOf(o.mode)],spark:o.spark,name:o.name,pet:o.pet,verse:o.verse,petn:o.petn||DEF.petn,hide})){dlg.close();nav()}}})}
 function search(){sh=null;dlg.innerHTML=`<button type="button" class="x" data-a="close" aria-label="Close">${I.x}</button><form id="sf"><h2 id="dlgH">Search</h2><input id="find" type="search" aria-label="Search your planner" placeholder="Search your planner" autocomplete="off"><div id="hits"></div></form>`;dlg.showModal();$('#find').focus()}
 function hits(q){q=q.trim().toLowerCase();if(!q)return $('#hits').innerHTML='';const l=Object.entries(items).filter(([,d])=>K[d.kind]&&[d.t,d.note,d.cls,d.what,d.via].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30),j=Object.keys(days).filter(d=>days[d].j?.toLowerCase().includes(q)).slice(0,10);
   $('#hits').innerHTML=rows([...l.map(([id,d])=>`<li class="r">${B('hit',id,'',`<span>${esc(d.t||num(d.v))}</span><small>${esc(FO.find(f=>f.id===K[d.kind].at[0]).n)}</small>`,'main')}</li>`),...j.map(d=>`<li class="r">${B('jday',d,'',`<span>${say(d)}</span><small>Journal</small>`,'main')}</li>`)])||empty('Nothing found.')}
 
 /* ---------- taps ---------- */
 const MAPS={h:['habit',T=>'All your habits today. Lovely.'],n:['night',()=>'Night routine done. Sleep well.'],s:['stud',()=>'Ready to study. You’ve got this.'],r:['reset',()=>'Reset complete. Fresh week!']};
+let pt=0;
 const acts={
- go:(id,x)=>go(id,x), tab:(_,x)=>{tab[cur.id]=x;nav()}, close:()=>dlg.close(), set:settings, search,
+ go:(id,x)=>go(id,x), tab:(_,x)=>{tab[cur.id]=x;nav()}, menu:()=>{$('#menu').innerHTML=menuHTML()+B('shut','','',I.x,'x','aria-label="Close the menu"');$('#menu').showModal();$('#menu').scrollTop=0}, shut:()=>$('#menu').close(),
+ quick(){sh=null;const h=C('hide');dlg.innerHTML=`<button type="button" class="x" data-a="close" aria-label="Close">${I.x}</button><form id="sf"><h2 id="dlgH">Quick add</h2><p class="empty" style="padding:0">What would you like to add?</p><div class="qa">${QUICK.filter(q=>!h[K[q[2]].at[0]]).map(q=>B('new',q[2],'',`<i aria-hidden="true">${q[0]}</i>${q[1]}`)).join('')}${h.care?'':B('jday',T,'','<i aria-hidden="true">📖</i>Journal')}</div></form>`;dlg.showModal();dlg.scrollTop=0},
+ newon:(k,d)=>openItem(k,null,null,d), ag:d=>{at.ag=d;paint()}, calday(d){const m=at.cal.slice(0,7);at.cal=d;paint();if(m===d.slice(0,7)&&innerWidth<1000){const b=$('#cald').getBoundingClientRect();if(b.top>innerHeight-170)scrollBy({top:b.top-innerHeight+300,behavior:'smooth'})}},
+ cmon(_,x){const d=dt(at.cal.slice(0,8)+'01');d.setMonth(d.getMonth()+ +x);const n=iso(d);at.cal=n.slice(0,7)===T.slice(0,7)?T:n;paint()},
+ vtick(id,_,e){const i=items[id];if(i.st==='Posted')edit(id,{st:'Scheduled'});else acts.stage(id,'Posted',e)},
+ cup(x,v,e){const c=cups(D(T)),was=c[0]+c[1],n=v==='full'?(c[x]===4?0:4):Math.max(0,Math.min(4,c[x]+ +v));c[x]=n;const w=c[0]+c[1];if(put('days',T,{water:w,cup:{a:c[0],b:c[1]}})&&w>was)w===8?party(e,'All 8 glasses!'):burst(e,6)},
+ petp(){put('cfg','main',{petp:!C('petp')})},
+ pet(_,x){const s=$('.stage'),k=s.querySelector('.walk img'),t=s.querySelector('.toy'),n=C('petn')||'Coco';clearTimeout(pt);k.src='art/kit2.webp';s.classList.remove('hop','treat','play');void s.offsetWidth;s.classList.add('hop',x);t.textContent={treat:'🍪',play:'🧶'}[x]||'';$('#says').textContent={pet:n+' is purring.',play:n+' loves that yarn!',treat:'Yum! Thank you.'}[x];{const r=k.getBoundingClientRect(),q=s.getBoundingClientRect();$('#says').className=r.left+r.width/2<q.left+q.width/2?'r':'l'}burst(k,x==='pet'?10:6);pt=setTimeout(()=>{k.src='art/kit.webp';s.classList.remove('hop','treat','play');$('#says').textContent=''},2400)}, close:()=>dlg.close(), set:settings, search,
  undo:()=>{undo?.();$('#toast').classList.remove('on')}, retry:()=>{again(true);net()}, backup, restore:()=>$('#rf').click(),
  open:id=>items[id]&&openItem(items[id].kind,id), new:(k,from)=>openItem(k,null,from),
  idea:(k,t)=>add(k,{...(START[k]?.()||{}),t}),
@@ -342,7 +394,7 @@ const acts={
  clear:(_,m)=>put('days',T,{[m]:Object.fromEntries(Object.keys(D(T)[m]||{}).map(k=>[k,0]))}), clearb:()=>del(all('groc').filter(i=>i.done).map(i=>i.id)),
  hit:id=>{const i=items[id],[f,t]=K[i.kind].at;dlg.close();go(f,t);openItem(i.kind,id)}
 };
-document.addEventListener('click',e=>{const h=e.target.closest('[data-tip]');if(h){document.getElementById(h.dataset.tip+'t').textContent=h.dataset.t;return}if(e.target===dlg)return dlg.close();const b=e.target.closest('[data-a]');if(b)acts[b.dataset.a](b.dataset.id,b.dataset.x,b)});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-tip]');if(h){document.getElementById(h.dataset.tip+'t').textContent=h.dataset.t;return}if(e.target===dlg)return dlg.close();const b=e.target.closest('[data-a]'),mn=$('#menu');if(mn.open&&(e.target===mn||mn.contains(b)))mn.close();if(b)acts[b.dataset.a](b.dataset.id,b.dataset.x,b)});
 document.addEventListener('pointerover',e=>{const h=e.target.closest?.('[data-tip]');if(h)document.getElementById(h.dataset.tip+'t').textContent=h.dataset.t});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='sf'){if(sh){const o=readF();if(o)sh.save(o)}return}
   const q=f.querySelector('input'),t=q.value.trim();if(!t)return q.focus();if(add(f.dataset.k,{...(START[f.dataset.k]?.()||{}),t})){q.value='';q.focus()}});
@@ -350,7 +402,7 @@ document.addEventListener('input',e=>{if(e.target.id==='find')hits(e.target.valu
 document.addEventListener('focusout',e=>{if(e.target.id==='j')flushJ()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushJ();else newDay()});
 dlg.addEventListener('close',()=>{if(!dlg.open)sh=null});
-function newDay(){const n=iso(new Date());if(n===T)return;flushJ();if(at.day===T)at.day=n;if(at.jour===T)at.jour=n;if(at.week===wk(T))at.week=wk(n);T=n;const q=$('#q')?.value;nav();if(q&&$('#q'))$('#q').value=q}
+function newDay(){const n=iso(new Date());if(n===T)return;flushJ();if(at.day===T)at.day=n;if(at.ag===T)at.ag=n;if(at.cal===T)at.cal=n;if(at.jour===T)at.jour=n;if(at.week===wk(T))at.week=wk(n);T=n;const q=$('#q')?.value;nav();if(q&&$('#q'))$('#q').value=q}
 setInterval(newDay,30000);
 
 /* ---------- backups ---------- */
