@@ -10,6 +10,41 @@ const PLANS = {
     { n: 'Quick review', s: [['Go through your flashcards, hardest ones first', 15, true], ['Check your grades and read any feedback', 10]] },
     { n: 'Rest or catch up', s: [['Finish one thing you missed this week, or take the day off', 25]] },
   ],
+  /* Study steps written for each subject. A class is matched to its subject by name. Steps take turns, so each week is different.
+     exam: replaces the general exam steps with the same number (0 is the first) */
+  subjects: [
+    { id: 'geo', n: 'Geometry', m: /geometry/i, s: [
+      ['Do 6 problems from this week’s lesson without looking at the examples', 25], ['Redo every problem you got wrong and write why it went wrong', 20], ['Write this week’s theorems and formulas from memory, then check them', 15],
+      ['Draw and label a diagram for 4 word problems before you solve them', 20], ['Write one proof line by line and give the reason for each line', 25], ['Mix 6 problems from older lessons and name the rule each one needs', 25]],
+      exam: { 1: 'Work through 5 problems on your hardest topic, checking each step', 2: 'Make one page with every formula and theorem, each with a small drawing', 3: 'Do 10 mixed problems with your notes closed' } },
+    { id: 'bio', n: 'Biology', m: /biolog/i, s: [
+      ['Draw a diagram from this week from memory and label every part', 20], ['Make flashcards for 10 new terms and say each one in your own words', 20], ['Explain one process out loud, step by step, as if you’re teaching it', 15],
+      ['Answer the review questions for this topic with your notes closed', 25], ['Make a chart comparing two things that are easy to mix up', 20], ['Go over your last lab: what was tested, what happened and why', 15]],
+      exam: { 1: 'Redraw the hardest diagram or process until you can do it from memory', 3: 'Answer review questions from every topic with your notes closed' } },
+    { id: 'fr', n: 'French', m: /french|fran[cç]ais/i, s: [
+      ['Learn 10 new words and use each one in a sentence', 15], ['Write 6 sentences about your day in French, using two tenses', 20], ['Listen to something short in French twice and write what you understood', 15],
+      ['Conjugate 5 verbs from memory, then check them', 15], ['Talk about your week out loud in French for 3 minutes, then look up the words you missed', 15], ['Read a short text in French and sum it up in 3 sentences', 20]],
+      exam: { 1: 'Practice the hardest tense or grammar rule with 10 sentences of your own', 2: 'Make flashcards for the vocabulary and test yourself both ways, French to English and back', 3: 'Write a short paragraph and speak for 2 minutes without notes', 5: 'Take a practice test with listening, reading and writing' } },
+    { id: 'his', n: 'World History and Geography', m: /histor|geograph/i, s: [
+      ['Make a timeline of 6 events from this unit and what caused each one', 20], ['Label the places from this unit on a blank map', 15], ['Write one paragraph on why an event from this week mattered', 20],
+      ['Make flashcards for the people, places and terms from this week', 15], ['Compare two civilizations, leaders or ideas in a chart', 20], ['Quiz yourself on this week’s reading with the book closed', 15]],
+      exam: { 1: 'Explain the hardest event as causes, what happened and what changed', 2: 'Make a timeline and flashcards for the key people, places and dates', 3: 'Fill in a blank map and answer practice questions with your notes closed' } },
+    { id: 'eng', n: 'English', m: /english|literature|language arts/i, s: [
+      ['Read 10 to 15 pages and write down one question and one quote that stood out', 25], ['Write or improve one paragraph with a clear point and a quote to back it up', 20], ['Learn 8 vocabulary words and use each one in a sentence', 15],
+      ['Plan your next essay: main idea, three points and proof for each', 20], ['Read a draft of yours out loud and fix what sounds off', 20], ['Write half a page on what one character wants and how you know', 20]],
+      exam: { 1: 'Reread your notes on the hardest text and write its main idea in two sentences', 2: 'Make cards for themes, characters, key quotes and terms', 3: 'Write a short practice answer with a quote, notes closed', 5: 'Write one timed essay answer' } },
+    { id: 'cj', n: 'Criminal Justice', m: /criminal|justice/i, s: [
+      ['Make flashcards for 10 terms, codes or laws from class', 20], ['Pick a case from class and write the facts, the question and the decision', 20], ['Practice a clear report: who, what, when, where, in order', 20],
+      ['Explain out loud how a case moves from arrest to court', 15], ['Go over the skills and safety steps you practiced in class', 15], ['Take one situation from class and write what you would do and why', 20]],
+      exam: { 1: 'Explain the hardest process, such as how a case moves through court, in your own words', 2: 'Make flashcards for the laws, codes and terms', 3: 'Work through practice questions or situations with your notes closed', 5: 'Take a timed practice test and run through any hands-on skills' } },
+    { id: 'pe', n: 'Health and PE', m: /health|\bp\.? ?e\b|physical ed/i, s: [
+      ['Go over your health notes and write 5 questions that could be on a quiz', 15], ['Practice the skill or exercise you’re working on in PE', 15], ['Put this unit on one page in your own words', 15], ['Check what’s due and get your PE clothes ready', 10]],
+      exam: { 3: 'Answer your own quiz questions with your notes closed' } },
+  ],
+  /* Which subject falls on which day, Sunday first. Subjects you don't take are left out. */
+  days: [['eng'], ['geo', 'bio'], ['fr', 'his'], ['geo', 'eng'], ['bio', 'cj'], ['fr', 'his'], ['pe', 'fr']],
+  extra: { 0: ['Write down everything due this week and pick your top 3', 10], 5: ['Check your grades and read any feedback', 10], 6: ['Catch up on one thing you missed this week, or rest', 20] },
+  names: ['Read and plan', 'Problems and diagrams', 'Words and timelines', 'Fix mistakes and write', 'Recall day', 'Quick review', 'Light day or catch up'],
   /* The steps before an exam. With fewer than 7 days left, only the steps in `pick` are used. */
   exam: ['List every topic on the exam and mark the hard ones', 'Relearn the hardest topic and explain it in your own words', 'Make flashcards for the key terms', 'Do practice questions with your notes closed', 'Go over what you got wrong and try those again', 'Take a timed practice test', 'Do a light review, pack your bag and get to bed early'],
   pick: { 1: [3], 2: [3, 6], 3: [0, 3, 6], 4: [0, 1, 3, 6], 5: [0, 1, 3, 4, 6], 6: [0, 1, 2, 3, 4, 6], 7: [0, 1, 2, 3, 4, 5, 6] },
