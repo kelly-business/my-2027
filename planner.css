@@ -1,5 +1,5 @@
 :root{color-scheme:light dark;
---bg:light-dark(#fbf5f6,#171214);--row:light-dark(#fffcfc,#211a1d);--panel:light-dark(#f3eaec,#2a2125);
+--bg:light-dark(#4f0f22,#2b0812);--sheet:light-dark(#fbf5f6,#171214);--row:light-dark(#fffcfc,#211a1d);--panel:light-dark(#f3eaec,#2a2125);
 --ink:light-dark(#1c1718,#f7eef0);--mute:light-dark(#6c6063,#bdaeb2);--line:light-dark(#e4d9dc,#3d3237);
 --accent:light-dark(#1c1718,#f7eef0);--on:light-dark(#fffafb,#1c1718)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -16,6 +16,8 @@ p{margin:0}ul{list-style:none;margin:0;padding:0}[hidden]{display:none!important
 #note{background:var(--accent);color:var(--on);padding:10px 0}#note button{text-decoration:underline;font-weight:500;min-height:32px}
 .page{display:grid;gap:26px;padding-block:14px 30px}
 @media(min-width:960px){.page{grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:start;padding-top:30px}}
+/* everything that sits straight on the burgundy is light; the cards keep their own colors */
+.page>div,footer.pg{--ink:#fdf1ef;--mute:#e6c4c9;--line:#ffffff33;--panel:#ffffff1f;--accent:#fdf1ef;--on:#4f0f22;color:var(--ink)}
 .mast{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:15px}
 .mast span:last-child{display:flex;gap:18px}.mast button{min-height:44px}.mast button:hover{color:var(--ink)}
 .page h1{font-size:clamp(37px,10vw,46px);letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -24,7 +26,7 @@ p{margin:0}ul{list-style:none;margin:0;padding:0}[hidden]{display:none!important
 .stats button{text-align:left;padding:14px 12px 13px 0;border-bottom:1px solid var(--line);line-height:1.3}
 .stats button:nth-child(even){padding-left:16px;border-left:1px solid var(--line)}
 .stats b{display:block;font:500 34px/1 "Cormorant Garamond",Garamond,Georgia,serif}.stats span{color:var(--mute);font-size:15px;overflow-wrap:anywhere}
-.ban{background:var(--accent);color:var(--on);border-radius:12px;padding:13px 16px;margin-top:16px;overflow-wrap:anywhere}
+.ban{background:#1c1718;color:#fffafb;border-radius:12px;padding:13px 16px;margin-top:16px;overflow-wrap:anywhere}
 .lab{display:flex;justify-content:space-between;align-items:baseline;color:var(--mute);font-size:15px;margin:22px 0 8px}
 .ess{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .ess button{border:1px solid var(--line);border-radius:12px;padding:9px 5px 10px;display:grid;justify-items:center;align-content:space-between;gap:5px;min-height:104px;font-size:14px;color:var(--mute);line-height:1.1}
@@ -98,7 +100,7 @@ textarea.jr{width:100%;min-height:210px;border:1px solid var(--line);border-radi
 .chart .hit{fill:transparent;cursor:pointer}.tip{min-height:24px}
 .save{display:flex;gap:16px;align-items:center}.save svg{width:92px;flex:none}.save svg text{font:500 21px "Cormorant Garamond",Garamond,Georgia,serif;fill:var(--ink)}
 footer.pg{text-align:center;color:var(--mute);padding:4px 16px 34px;font-size:15px}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(540px,100%);max-width:none;max-height:92%;border-radius:20px;overflow:auto;overscroll-behavior:contain}
+dialog{border:0;padding:0;background:var(--sheet);color:var(--ink);width:min(540px,100%);max-width:none;max-height:92%;border-radius:20px;overflow:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#1c1718a6}
 @media(max-width:600px){dialog{margin:auto 0 0;width:100%;border-radius:20px 20px 0 0}}
 dialog form{padding:24px 20px max(20px,env(safe-area-inset-bottom));display:grid;gap:14px}
