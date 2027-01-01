@@ -1,5 +1,5 @@
 /* Saves the app on the device so it opens with no internet. */
-const NAME = 'my2027-v9', FILES = ['./', 'index.html', 'planner.css', 'planner.js', 'plans.js', 'storage.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'art/cow.webp', 'art/croc.webp', 'art/dal.webp', 'art/glow.webp', 'art/dot.webp', 'art/hero.webp', 'art/kit.webp', 'art/kit2.webp', 'art/lat.webp', 'art/leo.webp', 'art/nook.webp', 'art/pink.webp', 'art/sat.webp', 'art/tig.webp', 'art/wine.webp', 'art/zeb.webp'];
+const NAME = 'my2027-v10', FILES = ['./', 'index.html', 'planner.css', 'planner.js', 'plans.js', 'graphs.js', 'storage.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'art/cow.webp', 'art/croc.webp', 'art/dal.webp', 'art/glow.webp', 'art/dot.webp', 'art/hero.webp', 'art/kit.webp', 'art/kit2.webp', 'art/lat.webp', 'art/leo.webp', 'art/nook.webp', 'art/pink.webp', 'art/sat.webp', 'art/tig.webp', 'art/wine.webp', 'art/zeb.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('my2027-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

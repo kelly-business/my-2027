@@ -219,15 +219,15 @@ const FO=[
 /* ---------- the looks of each folder (pictures are in the art folder) ---------- */
 const LOOK={todos:['📝','Today’s list & weekly reset'],school:['🎒','Homework, exams & grades'],channel:['🎬','Videos, brands & growth'],goals:['🏆','Dream big, 30 days at a time','Goals'],habits:['⏰','Little things, every day','Habits'],care:['🌷','Mood, water & skincare'],house:['🏡','Chores, meals & groceries'],money:['💳','Save for what you want'],fun:['🎀','Wishlist, bucket list & Fetch']};
 const ORDER=['todos','school','channel','goals','habits','care','house','money','fun'];
-const TILES=[['✨','2027 goals','goals','list'],['🔥','30-day challenges','goals','thirty'],['📖','Journal','care','journal'],['🧴','Skincare','care','skin'],['🌙','Night routine','habits','night'],['🎓','Grades','school','grades'],['✏️','Study plan','school','plan'],['💌','Brand outreach','channel','brands'],['📦','PR received','channel','pr'],['📈','Growth','channel','growth'],['🥣','Meal plan','house','meals'],['🛒','Groceries','house','list'],['🛍️','Wishlist','fun','wish'],['🌍','Bucket list','fun','bucket']];
+const TILES=[['📊','My graphs','progress',''],['✨','2027 goals','goals','list'],['🔥','30-day challenges','goals','thirty'],['📖','Journal','care','journal'],['🧴','Skincare','care','skin'],['🌙','Night routine','habits','night'],['🎓','Grades','school','grades'],['✏️','Study plan','school','plan'],['💌','Brand outreach','channel','brands'],['📦','PR received','channel','pr'],['📈','Growth','channel','growth'],['🥣','Meal plan','house','meals'],['🛒','Groceries','house','list'],['🛍️','Wishlist','fun','wish'],['🌍','Bucket list','fun','bucket']];
 const QUICK=[['📝','To-do','todo'],['🎬','Video','video'],['📚','Assignment','asg'],['⏳','Exam','exam'],['🛒','Grocery','groc'],['🧺','Chore','chore'],['⏰','Habit','habit'],['✨','Goal','goal'],['💌','Brand','brand'],['📦','PR package','pr'],['📈','Followers','fol'],['🎓','Grade','grade'],['💳','Savings goal','save'],['🛍️','Wishlist','wish'],['🌍','Bucket list','buck']];
 const VERSES=[['Be still, and know that I am God.','Psalm 46:10'],['We love him, because he first loved us.','1 John 4:19'],['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24']];
-const IC={home:svg('<path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/>'),cal:svg('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.010M12 14h.010M15.500 14h.010M8.500 17h.010M12 17h.010"/>'),video:svg('<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4.300 9.800L3.600 6.900 19 3.700l.700 3M8.500 5.900l2 2.800M13.500 4.800l2 2.800M10.500 13v4l3.500-2Z"/>'),pen:svg('<path d="M5 19l1.200-4.500L16.500 4.200l3.300 3.300L9.500 17.800ZM14.500 6.200l3.300 3.300"/>'),gear:svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),pause:svg('<path d="M9 6v12M15 6v12"/>'),play:svg('<path d="M8 5.500v13l10.500-6.500Z"/>')};
+const IC={bars:svg('<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>'),home:svg('<path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/>'),cal:svg('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.010M12 14h.010M15.500 14h.010M8.500 17h.010M12 17h.010"/>'),video:svg('<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4.300 9.800L3.600 6.900 19 3.700l.700 3M8.500 5.900l2 2.800M13.500 4.800l2 2.800M10.500 13v4l3.500-2Z"/>'),pen:svg('<path d="M5 19l1.200-4.500L16.500 4.200l3.300 3.300L9.500 17.800ZM14.500 6.200l3.300 3.300"/>'),gear:svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),pause:svg('<path d="M9 6v12M15 6v12"/>'),play:svg('<path d="M8 5.500v13l10.500-6.500Z"/>')};
 
 /* ---------- getting around: a top bar, a bar at the bottom, a menu, and one page at a time ---------- */
 let tab={},cur=null,page='',homeY=0;
 const shown=()=>ORDER.map(x=>FO.find(f=>f.id===x)).filter(f=>!C('hide')[f.id]),tb=f=>f.tabs.find(t=>t.id===tab[f.id])||f.tabs[0];
-const pageOf=()=>{const h=location.hash.slice(1);return h==='cal'||FO.some(f=>f.id===h)?h:'home'};
+const pageOf=()=>{const h=location.hash.slice(1);return h==='cal'||h==='progress'||FO.some(f=>f.id===h)?h:'home'};
 const spot=()=>page==='care'&&tb(cur).id==='journal'?'journal':page;       // which button to light up
 function fill(el,h){                                         // redraws a part only when it changed, and keeps the keyboard's place
   if(!el||el._h===h)return;el._h=h;const a=document.activeElement,k=el.contains(a)?[a.dataset.a,a.dataset.id,a.dataset.x]:null,op=[...el.querySelectorAll('details')].map(d=>d.open);
@@ -235,7 +235,7 @@ function fill(el,h){                                         // redraws a part o
   if(k)[...el.querySelectorAll('button')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1]&&b.dataset.x===k[2])?.focus({preventScroll:true})}
 const here=k=>spot()===k?'aria-current="page"':'';
 const menuHTML=()=>{const hid=C('hide'),l=(id,x,e,n,k=id)=>B('go',id,x,`<i>${e}</i>${esc(n)}`,'',here(k)),f=id=>hid[id]?'':l(id,'',LOOK[id][0],FO.find(f=>f.id===id).n);
-  return `<div class="brand"><span aria-hidden="true">27</span><p>MY<br><em>2027</em></p></div><nav aria-label="All pages"><p class="eye">Today &amp; planning</p>${l('home','',IC.home,'Dashboard')}${l('cal','',IC.cal,'Calendar')}${f('todos')}${f('school')}${f('goals')}${l('care','journal','📖','Journal','journal')}<p class="eye">Life collections</p>${['channel','habits','care','house','money','fun'].map(f).join('')}</nav><div class="low">${B('search','','',`<i>${I.find}</i>Search`)}${B('set','','',`<i>${IC.gear}</i>Personalize &amp; settings`)}<p class="who"><span aria-hidden="true">✨</span><b>${esc(C('name')||'My planner')}</b><small>Private edition</small></p></div>`};
+  return `<div class="brand"><span aria-hidden="true">27</span><p>MY<br><em>2027</em></p></div><nav aria-label="All pages"><p class="eye">Today &amp; planning</p>${l('home','',IC.home,'Dashboard')}${l('cal','',IC.cal,'Calendar')}${l('progress','',IC.bars,'My progress')}${f('todos')}${f('school')}${f('goals')}${l('care','journal','📖','Journal','journal')}<p class="eye">Life collections</p>${['channel','habits','care','house','money','fun'].map(f).join('')}</nav><div class="low">${B('search','','',`<i>${I.find}</i>Search`)}${B('set','','',`<i>${IC.gear}</i>Personalize &amp; settings`)}<p class="who"><span aria-hidden="true">✨</span><b>${esc(C('name')||'My planner')}</b><small>Private edition</small></p></div>`};
 function chrome(){
   fill($('#side'),menuHTML());
   fill($('#bot'),[['home','',IC.home,'Dashboard','home'],['cal','',IC.cal,'Calendar','cal'],C('hide').channel?['todos','',IC.pen,'To-Dos','todos']:['channel','',IC.video,'Channel','channel'],['care','journal',IC.pen,'Journal','journal']].map(([id,x,i,n,k])=>B('go',id,x,i+`<span>${n}</span>`,'',here(k))).join('')+B('menu','','',IC.menu+'<span>More</span>'))}
@@ -243,8 +243,9 @@ const left=t=>{const k=t.q||t.a;return k&&!['fol','fet','grade','skin','night','
 function nav(){
   flushJ();if(page==='home')homeY=scrollY;page=pageOf();const f=cur=FO.find(f=>f.id===page)||null;charts={};
   if(!$('#view'))$('#frame').innerHTML=`<header class="top"><div>${B('menu','','',IC.menu,'ib','aria-label="Open the menu"')}${B('go','home','','My 2027','name')}<span class="ok">Saved</span>${B('search','','',I.find,'ib','aria-label="Search"')}${B('quick','','','+ Quick add','btn')}</div></header><aside id="side"></aside><main id="view"></main><nav id="bot" aria-label="Main pages"></nav>`;
-  const v=$('#view');v.className=page==='home'?'home':page==='cal'?'calp':'fp';
-  if(page==='home')v.innerHTML=['hero','ban','pet','fold','next','agenda','ess','water','nums','verse','coll'].map(x=>`<div id="${x}"></div>`).join('');
+  const v=$('#view');v.className=page==='home'?'home':page==='cal'?'calp':page==='progress'?'progp':'fp';
+  if(page==='home')v.innerHTML=['hero','ban','pet','fold','next','prog','agenda','ess','water','nums','verse','coll'].map(x=>`<div id="${x}"></div>`).join('');
+  else if(page==='progress')v.innerHTML='<div id="pgh"></div><div id="pgs"></div><div id="pgg"></div><div id="pgw"></div>';
   else if(page==='cal')v.innerHTML='<div id="calh"></div><div id="calg"></div><div id="cald"></div>';
   else{const t=tb(f),k=t.q||t.a,k2=K[t.a2],nm=k&&(['fol','fet'].includes(t.a)?'+ Log':'+ New');
    v.innerHTML=`<div class="ph on"><img src="art/${f.p}.webp" alt="" width="72" height="67"><div><p class="eye">My 2027 collection</p><h1>${esc(f.n)}</h1></div>${k?B('new',k,'',nm,'btn',`aria-label="New ${K[k].n}"`):''}</div>
@@ -275,6 +276,8 @@ const HOME={
  pet(){if(!C('pet'))return '';const n=esc(C('petn')||'Coco');return `<section class="card nook">${`<div class="hd"><h2><span class="hb" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span>${n}’s corner</h2><span class="two2">${B('petp','','',C('petp')?IC.play:IC.pause,'sq',`aria-label="${C('petp')?'Let '+n+' walk':'Pause '+n}"`)}${B('set','','',IC.gear,'sq','aria-label="Change the name or hide this"')}</span></div>`}<div class="stage ${C('petp')?'still':''}"><div class="walk"><img src="art/kit.webp" alt="${n}, a small plush leopard kitten with a bow" width="300" height="275"></div><span class="toy" aria-hidden="true"></span><p id="says" role="status"></p></div><div class="three">${B('pet','','pet','♡ Pet','sq')}${B('pet','','play','Play','sq')}${B('pet','','treat','Treat','sq')}</div></section>`},
  fold(){return `<section>${head('My folders','Your essentials',B('set','','','✦ Customize','btn tan'),'on')}<nav class="fold" aria-label="My folders">${[...shown().map(f=>[f.id,'',f.p,LOOK[f.id][0],LOOK[f.id][2]||f.n,LOOK[f.id][1]]),...(C('hide').care?[]:[['care','journal','sat','📖','Journal','Write about my day']])].map(([id,x,p,e,n,d])=>B('go',id,x,`<img src="art/${p}.webp" alt="" width="432" height="400"><span class="chip" aria-hidden="true">${e}</span><span class="plate"><b>${esc(n)}</b><small>${d}</small></span>`)).join('')}</nav></section>`},
  next(){const hid=C('hide'),v=hid.channel?null:all('video').filter(i=>i.st!=='Posted'&&i.on&&i.on>=T).sort(byDate)[0],n=hid.school?null:nextUp().filter(i=>i.on>=T)[0],i=v||n;return i?B('go',folderOf(i),i===v?'videos':i.kind==='exam'?'exams':'work',`<span class="chip" aria-hidden="true">${LOOK[folderOf(i)][0]}</span><span><b>${esc(i.t)}</b><small>${i===v?(['Edited','Scheduled'].includes(i.st)?'Next video to post':'Next video to make'):i.kind==='exam'?'Next exam':'Next due'} · ${rel(i.on)}</small></span><em>${i===v?'Videos':'School'} ›</em>`,'card nx'):''},
+ prog(){const w=wins(),h=C('hide'),on=AREAS.map(a=>!h[a[1]]),s=wk(T),l=range(s,plus(s,6)).map(d=>[d,(w[d]||[]).reduce((a,b,i)=>a+(on[i]?b:0),0)]),n=l.reduce((a,x)=>a+x[1],0),m=Math.max(1,...l.map(x=>x[1]));
+  return `<section class="card">${head('This week','My progress',`<p class="sum"><b>${n}</b> done</p>`)}<div class="wkb" role="img" aria-label="Things done each day this week: ${l.map(([d,v])=>say(d,{weekday:'long'})+' '+v).join(', ')}">${l.map(([d,v])=>`<span class="${d===T?'now':''}"><b>${v||''}</b><i style="height:${v?Math.max(8,v/m*72):3}px"></i><small>${say(d,{weekday:'narrow'})}</small></span>`).join('')}</div>${B('go','progress','','See all my graphs','btn tan wide')}</section>`},
  agenda(){const l=dayItems(at.ag),n=l.filter(isDone).length;return `<section class="card">${head(at.ag===T?'Today':say(at.ag),'Daily agenda',B('newon','todo',at.ag,'+ Add task','btn tan'))}<div class="strip">${[-2,-1,0,1,2,3,4].map(x=>{const d=plus(T,x);return B('ag',d,'',`<small>${say(d,{weekday:'short'})}</small>${dt(d).getDate()}`,'',`aria-pressed="${d===at.ag}" aria-label="${say(d,{weekday:'long',month:'long',day:'numeric'})}"`)}).join('')}</div>${l.length?rows(l.map(dayRow)):`<p class="empty">A little room to breathe. Nothing planned.</p>`}${plansFor(at.ag)}<div class="ft"><span>${n} of ${l.length} done</span>${B('go','cal',at.ag,'Full calendar','link')}</div></section>`},
  ess(){if(C('hide').habits)return '';const hb=all('habit'),dn=hb.filter(i=>D(T).h?.[i.id]).length;return `<section class="card">${head('Daily ritual','My habits',hb.length?`<p class="sum"><b>${dn}</b> / ${hb.length}</p>`:'')}${hb.length?`<div class="meter"><i style="width:${pct(dn,hb.length)}%"></i></div><div class="ess">${hb.map(i=>B('tick',i.id,'h|'+T,`${box}<span>${esc(i.t)}</span>`,'',`role="checkbox" aria-checked="${!!D(T).h?.[i.id]}" aria-label="${esc(i.t)}"`)).join('')}</div>`:B('go','habits','habits','Choose my daily habits','btn tan wide')}</section>`},
  water(){if(C('hide').care)return '';const v=D(T),c=cups(v),w=v.water||0;return `<section class="card">${head('Daily ritual','Hydration',`<p class="sum"><b>${w}</b> / 8 glasses</p>`)}<div class="meter"><i style="width:${pct(w,8)}%"></i></div><div class="cups">${[0,1].map(x=>`<div class="cup">${B('cup',x,'full',tumbler(c[x],x),'',`aria-label="Finish cup ${x+1}"`)}<h3>Cup ${x+1}</h3><b>${c[x]} / 4 glasses</b><div>${B('cup',x,-1,'−1','sq',`aria-label="Take a glass from cup ${x+1}" ${c[x]?'':'disabled'}`)}${B('cup',x,1,'+1 glass','sq',c[x]<4?'':'disabled')}</div></div>`).join('')}</div><p class="hint">Tap a cup to finish it.</p>${B('go','care','day',`<span aria-hidden="true">👟</span><span><b>Movement &amp; sleep</b><small>${v.mv?v.mv+' minutes moved today':'Log how you moved and slept'}</small></span><em>Open</em>`,'nx in')}</section>`},
@@ -283,6 +286,73 @@ const HOME={
  verse(){if(!C('verse'))return '';const v=VERSES[Math.round(dt(T)/864e5)%VERSES.length];return `<section class="card verse"><p class="eye">A moment with God</p><blockquote>“${v[0]}”</blockquote><p>${v[1]} (KJV)</p>${B('go','care','journal','Open my journal','btn tan')}</section>`},
  coll(){const h=C('hide');return `<section>${head('Quick links','Your collections','','on')}<nav class="coll" aria-label="Quick links">${TILES.filter(t=>!h[t[2]]).map(t=>B('go',t[2],t[3],`<i aria-hidden="true">${t[0]}</i>${t[1]}`,'card')).join('')}</nav></section>`}
 };
+
+/* ---------- my progress: every graph is drawn from what has been ticked and logged, never from made-up numbers ---------- */
+const AREAS=[['School','school'],['Goals','todos'],['Channel','channel'],['Habits','habits'],['Care','care'],['Home','house']],LONG=['School','To-dos & goals','My channel','Habits','Self-care','Home'],MON=['J','F','M','A','M','J','J','A','S','O','N','D'],MOODS=['Rough','Low','Okay','Good','Lovely'];
+function wins(){                                            // for each day, how many things were done in each area
+  const w={},put1=(d,x,n=1)=>{if(n&&/^\d{4}-\d\d-\d\d$/.test(d||'')&&d<=T)(w[d]??=[0,0,0,0,0,0])[x]+=n},cnt=o=>Object.values(o||{}).filter(Boolean).length;
+  for(const i of Object.values(items)){const k=i.kind;
+    if(['asg','exam','study'].includes(k))put1(i.done,0);else if(['todo','goal','dare','buck'].includes(k))put1(i.done,1);else if(k==='pr')put1(i.done,2);else if(k==='groc')put1(i.done,5);
+    else if(k==='video'){if(i.st==='Posted')put1(i.on,2)}else if(k==='brand'){if(i.st&&i.st!=='To contact')put1(i.on,2)}}
+  for(const[d,v]of Object.entries(days)){if(d[0]==='w'){for(const p in v.p||{})if(v.p[p]&&/^d[0-6]/.test(p)){const on=plus(d.slice(1),+p[1]);put1(on>T?T:on,0)}continue}
+    put1(d,3,cnt(v.h)+cnt(v.n));put1(d,0,cnt(v.s));put1(d,4,cnt(v.k)+['water','sleep','mood','mv','j'].filter(x=>v[x]).length);put1(d,5,cnt(v.c)+cnt(v.rs));put1(d,1,cnt(v.ch))}
+  for(const i of all('chore'))if(i.last&&!D(i.last).c?.[i.id])put1(i.last,5);
+  return w}
+const span=()=>{const r=at.rng||'week',a=at.rd||T;if(r==='week'){const s=wk(a);return{r,from:s,to:plus(s,6),n:`${say(s,{month:'short',day:'numeric'})} to ${say(plus(s,6),{month:'short',day:'numeric'})}`,w:'this week',was:plus(s,-7)}}
+  const y=+a.slice(0,4),m=+a.slice(5,7);if(r==='month')return{r,from:iso(new Date(y,m-1,1)),to:iso(new Date(y,m,0)),n:say(a,{month:'long',year:'numeric'}),w:'this month',was:iso(new Date(y,m-2,1))};return{r,from:y+'-01-01',to:y+'-12-31',n:''+y,w:'this year',was:(y-1)+'-01-01'}};
+const range=(a,b)=>{const o=[];for(let d=a;d<=b;d=plus(d,1))o.push(d);return o};
+let progW=0;
+function progPaint(){
+  const s=span(),v=$('#view'),two=innerWidth>=1000,vw=v.clientWidth-28,W=Math.max(220,Math.floor((two?(vw-18)/2:vw)-34)),WW=Math.max(220,Math.floor(vw-34));progW=v.clientWidth;
+  const ds=range(s.from,s.to),past=ds.filter(d=>d<=T),h=C('hide'),on=AREAS.map(a=>!h[a[1]]),w=wins(),tot=d=>(w[d]||[]).reduce((a,b,i)=>a+(on[i]?b:0),0),sumOf=l=>l.reduce((a,d)=>a+tot(d),0),now=sumOf(past),inS=d=>d&&d>=s.from&&d<=s.to&&d<=T;
+  const buck=s.r==='year'?MON.map((m,i)=>{const k=s.from.slice(0,5)+String(i+1).padStart(2,'0');return{l:m,n:say(k+'-01',{month:'long'}),ds:ds.filter(d=>d.slice(0,7)===k)}}):ds.map(d=>({l:s.r==='week'?say(d,{weekday:'short'}):''+dt(d).getDate(),n:say(d),ds:[d]}));
+  const avg=(k,u)=>buck.map(b=>{const l=b.ds.map(d=>+D(d)[k]||0).filter(Boolean),a=l.length?l.reduce((x,y)=>x+y,0)/l.length:0;return{l:b.l,v:a,t:b.n+': '+(a?(+a.toFixed(1))+u+(b.ds.length>1?' a day on average':''):'nothing logged')}}),has=l=>l.some(x=>x.v);
+  const out=[],wait=[],card=(id,eye,t,body,tip='Tap the graph to see the numbers.',cls='')=>out.push(`<section class="card gc ${cls}">${head(eye,t)}${body}<p class="tip" id="${id}t" aria-live="polite">${tip}</p></section>`),need=(t,d,b)=>wait.push([t,d,b]);
+  /* what I did, by area */
+  const ar=AREAS.map((a,i)=>({n:LONG[i],v:on[i]?past.reduce((x,d)=>x+(w[d]?.[i]||0),0):0,c:`var(--g${i+1})`})).filter((_,i)=>on[i]),best=ar.slice().sort((a,b)=>b.v-a.v)[0];
+  if(now){card('gPie','Pie chart','Where my effort went',`<div class="pair">${G.donut('gPie',ar,now===1?'thing done':'things done')}${G.key(ar.map(x=>({...x,t:x.v})))}</div>`,`Most of it went to ${best.n}.`);
+    const bs=buck.map(b=>{const n=sumOf(b.ds.filter(d=>d<=T));return{l:b.l,v:n,t:b.n+': '+count(n,'thing')+' done'}}),top=bs.slice().sort((a,b)=>b.v-a.v)[0];card('gBar','Bar graph',s.r==='year'?'Done each month':'Done each day',G.bars('gBar',W,bs),'Best so far: '+top.t+'.')}
+  else need('Your main pie chart and bar graph','Check off anything in your planner',B('go','home','','Dashboard','pill'));
+  /* goals as rings */
+  const fo=folNow(),pr=all('pr').length,go_=all('goal'),ch=all('chal'),cd=ch.reduce((a,i)=>a+ticked(i),0),rg=[...(h.channel?[]:[{n:'Followers',p:fo/C('fol'),t:`${num(fo)} of ${num(C('fol'))}`,c:'var(--g1)'},{n:'PR packages',p:pr/C('pr'),t:`${pr} of ${num(C('pr'))}`,c:'var(--g2)'}]),...(h.goals?[]:[...(go_.length?[{n:'Goals achieved',p:go_.filter(i=>i.done).length/go_.length,t:`${go_.filter(i=>i.done).length} of ${go_.length}`,c:'var(--g3)'}]:[]),...(ch.length?[{n:'Challenge days',p:cd/(ch.length*30),t:`${cd} of ${ch.length*30}`,c:'var(--g5)'}]:[])])];
+  if(rg.length)card('gRing','Progress rings','My big 2027 goals',`<div class="pair">${G.rings('gRing',rg)}${G.key(rg)}</div>`,'These count your whole year.');
+  /* balance: on how many days each area got some care */
+  if(now&&ar.length>2){const n=past.length,l=AREAS.map((a,i)=>{const k=past.filter(d=>w[d]?.[i]).length;return{n:a[0],v:n?k/n:0,t:`${LONG[i]}: ${k} of ${count(n,'day')}`}}).filter((_,i)=>on[i]),lo=l.slice().sort((a,b)=>a.v-b.v)[0];card('gWheel','Balance wheel','How balanced I am',G.radar('gWheel',W,l),lo.v<1?`A little time for ${lo.n.toLowerCase()} would round it out.`:'Every area got some time each day.')}
+  /* to-dos */
+  const td=all('todo').filter(i=>i.done?inS(i.done):i.on&&i.on>=s.from&&i.on<=s.to),tn=td.filter(i=>i.done).length;
+  if(td.length)card('gTodo','Half-circle graph','To-dos finished',G.gauge('gTodo',tn,td.length,`${tn} of ${td.length}`),tn===td.length?'All done. Enjoy it.':count(td.length-tn,'to-do')+' left '+s.w+'.');
+  /* habits */
+  if(!h.habits){const hb=all('habit'),l=hb.map(i=>{const k=past.filter(d=>D(d).h?.[i.id]).length;return{n:i.t,v:k,max:past.length,t:count(k,'day'),c:'var(--g4)'}}).sort((a,b)=>b.v-a.v);if(l.some(x=>x.v))card('gHab','Habit bars','How often I kept each habit',G.rows('gHab',l.slice(0,10)),`Out of ${count(past.length,'day')} so far ${s.w}.`);else need('Habit bars',hb.length?'Tick a habit':'Choose a habit',B('go','habits','habits','Habits','pill'))}
+  /* the channel */
+  if(!h.channel){
+    const fl=ap=>{const o={};all('fol').filter(i=>(i.ap||'Instagram')===ap&&i.on).forEach(i=>o[i.on]=+i.v||0);return Object.keys(o).sort().map(d=>({x:Math.round(dt(d)/864e5),v:o[d],l:say(d,{month:'short',day:'numeric'}),t:`${say(d,{month:'short',day:'numeric'})}: ${num(o[d])} followers`}))};
+    for(const ap of['Instagram','TikTok']){const p=fl(ap);if(p.length){const g=p.at(-1).v-p[0].v;card('gF'+ap,'Line graph',ap+' followers',G.line('gF'+ap,W,p,{goal:ap==='TikTok'?0:C('fol'),fill:true}),p.length>1?(g>0?`Up ${num(g)} since ${p[0].l}.`:`${num(p.at(-1).v)} now.`)+(ap==='TikTok'?'':` Your goal is ${num(C('fol'))}.`):'Log it again next week to see your line grow.')}else if(ap==='Instagram')need('Follower line graph','Log your follower count',B('new','fol','','+ Log','pill'))}
+    const vi=all('video');if(vi.length){const l=STG.map((n,i)=>{const k=vi.filter(x=>(x.st||'Idea')===n).length;return{n:n==='Idea'?'Ideas':n,v:k,t:''+k,max:vi.length,c:'var(--g3)'}});card('gVid','Bar graph','Where my videos are',G.rows('gVid',l),`${l[4].v} posted out of ${count(vi.length,'video')}.`)}else need('Video graph','Add a video idea',B('new','video','','+ Video','pill'));
+    const br=all('brand'),at_=n=>br.filter(i=>OUT.indexOf(i.st)>=n&&i.st!=='No thanks').length,em=br.filter(i=>i.st&&i.st!=='To contact').length;if(em)card('gFun','Funnel','From email to yes',G.funnel('gFun',[{n:'Contacted',v:em},{n:'Replied',v:at_(2)+br.filter(i=>i.st==='No thanks').length},{n:'Said yes',v:at_(3)}]),'Most emails never get a reply, so keep sending.');else need('Brand funnel','Add a brand you’ve emailed',B('new','brand','','+ Brand','pill'));
+    card('gPr','Picture graph','PR packages received',G.gifts('gPr',pr,+C('pr')),pr>=C('pr')?'You reached your goal!':`${pr} of ${num(C('pr'))} so far.`)}
+  /* school */
+  if(!h.school){const g=all('grade').filter(i=>+i.of>0),l=[...new Set(g.map(i=>i.cls||'No class'))].map(n=>{const k=g.filter(i=>(i.cls||'No class')===n),ws=k.reduce((a,i)=>a+(+i.w||1),0),av=k.reduce((a,i)=>a+i.got/i.of*100*(+i.w||1),0)/ws;return{n,v:av,max:100,t:av.toFixed(0)+'%',c:'var(--g1)'}}).sort((a,b)=>b.v-a.v);
+    if(l.length)card('gGr','Bar graph','My class averages',G.rows('gGr',l),`Highest: ${l[0].n}, ${l[0].t}.`);else need('Grade bars','Add a grade',B('new','grade','','+ Grade','pill'));
+    const sd=s.r==='week'&&D('w'+s.from).p?Object.values(D('w'+s.from).p).filter(Boolean).length:0,all7=PLANS.week.flatMap((_,x)=>studyOf(x)).length;if(sd)card('gSt','Half-circle graph','Study sessions',G.gauge('gSt',Math.min(sd,all7),all7,`${Math.min(sd,all7)} of ${all7}`),'From your study plan '+s.w+'.')}
+  /* self-care */
+  if(!h.care){const sl=avg('sleep',' hours'),wa=avg('water',' glasses'),mv=avg('mv',' minutes'),mo=MOODS.map((n,i)=>{const k=past.filter(d=>D(d).mood===i+1).length;return{l:n,v:k,t:n+': '+count(k,'day')}});
+    if(has(sl)){const p=sl.map((x,i)=>({...x,x:i})).filter(x=>x.v);card('gSl','Area graph','My sleep',G.line('gSl',W,p,{fill:true,goal:8,max:Math.max(12,...p.map(q=>q.v)),c:'var(--g6)'}),'The dotted line is 8 hours.')}else need('Sleep graph','Log last night’s sleep',B('go','care','day','Sleep','pill'));
+    if(has(wa))card('gWa','Bar graph','My water',G.bars('gWa',W,wa,{goal:8,c:'var(--g3)'}),'The dotted line is 8 glasses.');else need('Water graph','Log a glass of water',B('go','care','day','Water','pill'));
+    if(has(mo))card('gMo','Bar graph','My moods',G.bars('gMo',W,mo,{c:'var(--g4)'}),'How many days you felt each way.');else need('Mood graph','Pick today’s mood',B('go','care','day','Mood','pill'));
+    if(has(mv))card('gMv','Bar graph','Minutes I moved',G.bars('gMv',W,mv,{c:'var(--g5)'}));else need('Movement graph','Log a walk or workout',B('go','care','day','Movement','pill'));
+    const sm=past.filter(d=>D(d).sleep&&D(d).mood).map(d=>({x:+D(d).sleep,y:D(d).mood,t:`${say(d)}: ${D(d).sleep} hours, felt ${MOODS[D(d).mood-1].toLowerCase()}`}));if(sm.length>2)card('gDot','Dot graph','Sleep and mood together',G.dots('gDot',W,sm,[4,6,8,10,12],MOODS),'Each dot is one day.')}
+  /* money */
+  if(!h.money){const sv=all('save').filter(i=>+i.to>0);if(sv.length)card('gSv','Savings bars','My savings goals',G.rows('gSv',sv.map(i=>({n:i.t,v:+i.now||0,max:+i.to,t:`${money(i.now)} of ${money(i.to)}`,c:'var(--g2)'}))),'How full each goal is.');else need('Savings bars','Add something you’re saving for',B('new','save','','+ Goal','pill'))}
+  /* the whole year */
+  const y=+(s.to>T?T:s.to).slice(0,4),Y=(m,d)=>{const q=new Date(y,m,d);if(q.getMonth()!==m)return;const k=iso(q),n=k<=T?tot(k):0;return{v:n,now:k===T,t:say(k)+': '+(k>T?'still to come':count(n,'thing')+' done')}};
+  card('gYr','My year in squares',y+' at a glance',G.year('gYr',WW,Y,MON)+`<p class="scale"><span>Less</span>${[0,1,2,3,4].map(i=>`<i style="background:var(--h${i})"></i>`).join('')}<span>More</span></p>`,'One square for each day. Tap one to see it.','wide');
+  const before=sumOf(range(s.was,plus(s.from,-1))),later=s.to<T;
+  fill($('#pgh'),`<div class="ph on"><div><p class="eye">My 2027 in graphs</p><h1>My progress</h1></div></div><div class="seg on" role="group" aria-label="Time shown">${[['week','Week'],['month','Month'],['year','Year']].map(([k,n])=>B('rng','',k,n,'',`aria-pressed="${s.r===k}"`)).join('')}</div><div class="on pgm">${B('rmove','',-1,I.back,'sq','aria-label="Earlier"')}<b>${s.n}</b>${B('rmove','',1,I.next,'sq',`aria-label="Later" ${later?'':'disabled'}`)}</div>`);
+  fill($('#pgs'),`<section class="card sumc"><p><b class="big">${num(now)}</b> ${now===1?'thing':'things'} done</p><p>${before?`The ${s.r} before: ${num(before)}`:now?'Every check counts here.':'Check something off and it shows up here.'}</p></section>`);
+  fill($('#pgg'),out.join(''));
+  fill($('#pgw'),wait.length?`<section class="card"><div class="hd"><div><p class="eye">Almost there</p><h2>Graphs waiting for you</h2></div></div><p class="empty" style="padding-top:0">Each one appears after your first entry.</p>${rows(wait.map(([t,d,b])=>`<li class="r"><p class="main"><span>${t}</span><small>${d}</small></p>${b}</li>`))}</section>`:'')
+}
+new ResizeObserver(()=>{const v=$('#view');if(page==='progress'&&v&&v.clientWidth!==progW)progPaint()}).observe(document.body);
 
 /* the calendar */
 const DOTK=i=>i.kind==='video'||i.kind==='brand'||i.kind==='pr'?'v':['asg','exam','study'].includes(i.kind)?'s':i.kind==='todo'?'t':'o';
@@ -299,7 +369,7 @@ function paint(){                                            // never touches a 
   chrome();charts={};
   $('#classes').innerHTML=[...new Set([...all('course').map(i=>i.t),...['asg','exam','study','grade'].flatMap(k=>all(k).map(i=>i.cls))].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(page==='home')for(const k in HOME)fill($('#'+k),HOME[k]());
-  else if(page==='cal')calPaint();
+  else if(page==='cal')calPaint();else if(page==='progress')progPaint();
   else{const el=$('#body');if(!el)return;const h=!ready&&!Object.keys(items).length?empty('Opening your planner…'):tb(cur).b();
    cur.tabs.forEach(t=>{const e=document.querySelector(`[data-n="${t.id}"]`),n=left(t);if(e)e.textContent=n||''});
    const j=$('#j');if(j&&j!==document.activeElement&&!jt)j.value=D(at.jour).j||'';
@@ -362,6 +432,7 @@ const acts={
  cmon(_,x){const d=dt(at.cal.slice(0,8)+'01');d.setMonth(d.getMonth()+ +x);const n=iso(d);at.cal=n.slice(0,7)===T.slice(0,7)?T:n;paint()},
  vtick(id,_,e){const i=items[id];if(i.st==='Posted')edit(id,{st:'Scheduled'});else acts.stage(id,'Posted',e)},
  cup(x,v,e){const c=cups(D(T)),was=c[0]+c[1],n=v==='full'?(c[x]===4?0:4):Math.max(0,Math.min(4,c[x]+ +v));c[x]=n;const w=c[0]+c[1];if(put('days',T,{water:w,cup:{a:c[0],b:c[1]}})&&w>was)w===8?party(e,'All 8 glasses!'):burst(e,6)},
+ rng(_,x){at.rng=x;at.rd=T;paint()}, rmove(_,x){const r=at.rng||'week',d=dt(at.rd||T);if(r==='week')d.setDate(d.getDate()+7*x);else if(r==='month')d.setMonth(d.getMonth()+ +x,1);else d.setFullYear(d.getFullYear()+ +x,0,1);const n=iso(d);at.rd=n>T?T:n;paint()},
  petp(){put('cfg','main',{petp:!C('petp')})},
  pet(_,x){const s=$('.stage'),k=s.querySelector('.walk img'),t=s.querySelector('.toy'),n=C('petn')||'Coco';clearTimeout(pt);k.src='art/kit2.webp';s.classList.remove('hop','treat','play');void s.offsetWidth;s.classList.add('hop',x);t.textContent={treat:'🍪',play:'🧶'}[x]||'';$('#says').textContent={pet:n+' is purring.',play:n+' loves that yarn!',treat:'Yum! Thank you.'}[x];{const r=k.getBoundingClientRect(),q=s.getBoundingClientRect();$('#says').className=r.left+r.width/2<q.left+q.width/2?'r':'l'}burst(k,x==='pet'?10:6);pt=setTimeout(()=>{k.src='art/kit.webp';s.classList.remove('hop','treat','play');$('#says').textContent=''},2400)}, close:()=>dlg.close(), set:settings, search,
  undo:()=>{undo?.();$('#toast').classList.remove('on')}, retry:()=>{again(true);net()}, backup, restore:()=>$('#rf').click(),
@@ -371,9 +442,9 @@ const acts={
  done(id,_,e){const i=items[id],on=!i.done;if(!edit(id,{done:on?T:''})||!on)return;const h=i.kind;
    if(h==='goal')party(e,'You did it! Goal achieved.');else if(h==='buck')party(e,'A memory made.');else if(h==='dare')party(e,'Dare done. So brave.');else if(h==='course')party(e,'Class finished!');
    else if(h==='todo'&&!all('todo').some(t=>!t.done&&t.on&&t.on<=T))party(e,'Today’s list is done!');else burst(e)},
- tick(id,x,e){const[m,day]=x.split('|'),on=!D(day)[m]?.[id];if(!put('days',day,{[m]:{[id]:on?1:0}})||!on)return;const z=MAPS[m];if(z&&(day===T||day[0]==='w')&&all(z[0]).every(i=>D(day)[m]?.[i.id])&&all(z[0]).length>1)party(e,z[1]());else burst(e)},
- chore(id,_,e){const on=!chorePer(items[id]);if(edit(id,on?{last:T,prev:items[id].last||''}:{last:items[id].prev||''})&&on)burst(e)},
- cday(id,x,e){const on=!items[id].d?.[x];if(!edit(id,{d:{[x]:on?1:0},...(on?{last:T,ld:+x}:items[id].ld===+x?{last:''}:{})})||!on)return;ticked(items[id])===30?party(e,'30 days! Challenge complete.'):burst(e)},
+ tick(id,x,e){const[m,day]=x.split('|'),on=!D(day)[m]?.[id];if(!put('days',day,{[m]:{[id]:on?1:0}}))return;if(m==='r')put('days',T,{rs:{[id]:on?1:0}});if(!on)return;const z=MAPS[m];if(z&&(day===T||day[0]==='w')&&all(z[0]).every(i=>D(day)[m]?.[i.id])&&all(z[0]).length>1)party(e,z[1]());else burst(e)},
+ chore(id,_,e){const on=!chorePer(items[id]);if(edit(id,on?{last:T,prev:items[id].last||''}:{last:items[id].prev||''})){put('days',T,{c:{[id]:on?1:0}});if(on)burst(e)}},
+ cday(id,x,e){const on=!items[id].d?.[x];if(!edit(id,{d:{[x]:on?1:0},...(on?{last:T,ld:+x}:items[id].ld===+x?{last:''}:{})}))return;put('days',T,{ch:{[id+'-'+x]:on?1:0}});if(!on)return;ticked(items[id])===30?party(e,'30 days! Challenge complete.'):burst(e)},
  cstep(id,_,e){acts.cday(id,nextDay(items[id]),e)},
  start(id,_,e){const c=PLANS.challenges.find(c=>c.id===id);if(add('chal',{t:c.t,plan:id,on:T,d:{}})){burst(e);toast('Started. Day 1 is ready.');toOpen()}},
  allcls:(_,__,e)=>{PLANS.subjects.filter(u=>!all('course').some(c=>subj(c.t)===u)).forEach(u=>add('course',{t:u.n}));burst(e);toast('Classes added. Your study plan is ready.')},
@@ -413,19 +484,19 @@ $('#rf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.
 lastB();
 
 /* ---------- adding a plan from a link ----------
-   #add=270101s.Three-pink-finds~270109t.Film-day   Each part is the day, a letter (s: video ready to post, i: video idea, t: to-do) and a name.
+   #add=270101s.Three-pink-finds~270109t.Film-day   Each part is the day, a letter (s: video ready to post, i: video idea, t: to-do, f: Instagram followers) and a name or number.
    The part after # is never sent to a server. Nothing is added until the button is tapped, and the same line is never added twice. */
 function incoming(){
   if(!location.hash.startsWith('#add='))return false;if(!ready)return true;
   let raw='';try{raw=decodeURIComponent(location.hash.slice(5))}catch{}
   history.replaceState(null,'','#channel');nav();
-  const l=raw.split('~').slice(0,60).map(x=>{const m=/^(\d\d)(\d\d)(\d\d)([sit])\.(.{1,120})$/.exec(x);if(!m)return;const on='20'+m[1]+'-'+m[2]+'-'+m[3],t=m[5].replace(/-/g,' ').trim();if(!t||iso(dt(on))!==on)return;
+  const l=raw.split('~').slice(0,60).map(x=>{const m=/^(\d\d)(\d\d)(\d\d)([sitf])\.(.{1,120})$/.exec(x);if(!m)return;const on='20'+m[1]+'-'+m[2]+'-'+m[3],t=m[5].replace(/-/g,' ').trim();if(!t||iso(dt(on))!==on)return;if(m[4]==='f')return /^\d{1,9}$/.test(t)?{id:'add'+m[1]+m[2]+m[3]+'f',d:{kind:'fol',v:+t,ap:'Instagram',on}}:undefined;
     return {id:'add'+m[1]+m[2]+m[3]+m[4]+m[5].toLowerCase().replace(/[^a-z0-9]/g,''),d:{kind:m[4]==='t'?'todo':'video',t,on,...(m[4]==='t'?{}:{st:m[4]==='s'?'Scheduled':'Idea'})}}}).filter(Boolean);
   const fresh=l.filter(x=>!items[x.id]);
   if(!fresh.length){toast(l.length?'Those are already in your planner.':'That link didn’t have a plan in it.');return true}
   if(dlg.open)dlg.close();
-  sheet({kind:'_add',title:'Add these to your planner?',go:'Add them',fields:[],vals:{},html:`<p>Nothing you already have will change.</p>${rows(fresh.map(x=>`<li class="r"><p class="main" style="color:inherit"><span>${esc(x.d.t)}</span><small>${dot([say(x.d.on),x.d.kind==='todo'?'To-do':x.d.st==='Idea'?'Video to film':'Video to post'])}</small></p></li>`))}`,
-   save(){const c=Date.now();fresh.forEach((x,n)=>put('items',x.id,{...x.d,c:c+n},{whole:true}));dlg.close();go('channel','videos');burst(null,12);toast(fresh.length+' added.','Undo',()=>fresh.forEach(x=>put('items',x.id,{},{del:true})))}});
+  sheet({kind:'_add',title:'Add these to your planner?',go:'Add them',fields:[],vals:{},html:`<p>Nothing you already have will change.</p>${rows(fresh.map(x=>`<li class="r"><p class="main" style="color:inherit"><span>${x.d.kind==='fol'?num(x.d.v)+' followers':esc(x.d.t)}</span><small>${dot([say(x.d.on),x.d.kind==='fol'?'Instagram':x.d.kind==='todo'?'To-do':x.d.st==='Idea'?'Video to film':'Video to post'])}</small></p></li>`))}`,
+   save(){const c=Date.now();fresh.forEach((x,n)=>put('items',x.id,{...x.d,c:c+n},{whole:true}));dlg.close();fresh.every(x=>x.d.kind==='fol')?go('progress'):go('channel','videos');burst(null,12);toast(fresh.length+' added.','Undo',()=>fresh.forEach(x=>put('items',x.id,{},{del:true})))}});
   return true}
 
 /* ---------- opening ---------- */
