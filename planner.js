@@ -83,7 +83,7 @@ const K={
  fol:{n:'follower count',at:['channel','growth'],f:[['v','Followers','number'],['ap','App','select',['Instagram','TikTok']],['on','Date','date']]},
  brand:{n:'brand',at:['channel','brands'],f:[['t','Brand'],['st','Where it stands','select',OUT],['on','Contacted on','date'],['fu','Follow up on','date'],['via','Email or form used'],note_]},
  pr:{n:'PR package',at:['channel','pr'],f:[['t','Brand'],['what','What came?'],['on','Arrived','date'],['due','Post by','date'],note_]},
- goal:{n:'goal',at:['goals','list'],f:[['t','Goal'],['now','Where I am now','number'],['to','Number to reach','number','Optional. Leave both blank for a simple check-off goal.'],['on','By','date'],['note','Why it matters','area']]},
+ goal:{n:'goal',at:['goals','list'],f:[['t','Goal'],['now','Where I am now','number'],['to','Number to reach','number','Optional. Leave both blank for a simple check-off goal.'],['on','By','date'],['steps','Little steps','area','Optional. Write one step on each line, in order.'],['note','Why it matters','area']]},
  chal:{n:'30-day challenge',at:['goals','thirty'],f:[['t','Challenge'],['on','Start day','date'],['note','Rules or reward','area']]},
  dare:{n:'weekly dare',at:['goals','dare'],f:[['t','Dare'],['on','Week of','date'],['note','How it went','area']]},
  skill:{n:'skill',at:['goals','skills'],f:[['t','Skill'],['st','Level','select',LVL],['n','Practice sessions','number'],note_]},
@@ -152,6 +152,9 @@ const planRow=i=>{const on=D(W()).p?.[i.id];return `<li class="r ${on?'off':''}"
 const chalStep=i=>{const x=nextDay(i),c=chalOf(i),on=i.last===T;return `<li class="r ${on?'off':''}">${ck('cstep',i.id,'',on,'Day '+x+' done')}${B('cstep',i.id,'',`<span>${esc(c?c.d[x-1]:i.t)}</span><small>${dot(['Day '+x,c?i.t:'',on?'Done for today':''])}</small>`,'main')}</li>`};
 const goingOn=()=>all('chal').filter(i=>nextDay(i)&&(!i.on||i.on<=T));
 
+const stepsOf=i=>String(i.steps||'').split('\n').map(t=>t.trim()).filter(Boolean).slice(0,12);
+const pathOf=i=>{const l=stepsOf(i);if(!l.length)return '';const n=l.findIndex((_,x)=>!i.sd?.[x]),k=l.filter((_,x)=>i.sd?.[x]).length;return G.path(l.length,x=>!!i.sd?.[x],n)+(n<0?`<p>All ${l.length} steps done.</p>`:`<p class="nxs"><small>Step ${k+1} of ${l.length}</small><b>${esc(l[n])}</b></p>${B('gstep',i.id,n,'Step done','btn tan wide')}`)};
+
 /* ---------- folders ---------- */
 let at={day:T,week:wk(T),jour:T,ag:T,cal:T};
 const FO=[
@@ -182,7 +185,7 @@ const FO=[
   return (due.length?`<h2 class="sec">Ready for a follow-up</h2>${rows(due.map(r))}`:'')+`<div class="cols">${OUT.map(s=>[s,a.filter(i=>(i.st||'To contact')===s&&!due.includes(i))]).filter(x=>x[1].length).map(([s,l])=>`<section><h2 class="sec">${s==='Yes'?'Said yes':s}</h2>${rows(l.map(r))}</section>`).join('')}</div>`}},
  {id:'pr',n:'PR received',a:'pr',b(){const a=all('pr').sort(byDate).reverse(),g=C('pr');return `<section class="panel card save">${ring(pct(a.length,g))}<div><span class="big">${a.length}</span><p>of ${num(g)} packages for 2027</p></div></section><div style="height:14px"></div>`+(a.length?rows(a.map(i=>row(i,{c:done(i),off:0,sub:dot([i.what,'Arrived '+low(i.on),i.done?'Video made':i.due?'Post by '+low(i.due):'Video not made yet'])}))):empty('No packages yet. When one arrives, add it here and check it off once you’ve made the video.'))}}]},
 {id:'goals',n:'Goals & Challenges',p:'wine',g:0,tabs:[
- {id:'list',n:'2027 goals',a:'goal',b(){const a=all('goal'),card=i=>`<section class="panel card">${B('open',i.id,'',`<h3>${esc(i.t)}</h3>`,'h')}<p>${dot([i.on?'By '+say(i.on,{month:'short',day:'numeric',year:'numeric'}):'',i.note])}</p>${+i.to>0?`<div class="meter"><i style="width:${pct(i.now,i.to)}%"></i></div><p>${num(i.now)} of ${num(i.to)}</p>`:''}<div class="foot">${+i.to>0?B('bump',i.id,'now','+1','pill','aria-label="Add one"'):''}${B('done',i.id,'',i.done?'Reopen':'I did it','pill')}</div></section>`;
+ {id:'list',n:'2027 goals',a:'goal',b(){const a=all('goal'),card=i=>`<section class="panel card">${B('open',i.id,'',`<h3>${esc(i.t)}</h3>`,'h')}<p>${dot([i.on?'By '+say(i.on,{month:'short',day:'numeric',year:'numeric'}):'',i.note])}</p>${+i.to>0?`<div class="meter"><i style="width:${pct(i.now,i.to)}%"></i></div><p>${num(i.now)} of ${num(i.to)}</p>`:''}${pathOf(i)}<div class="foot">${+i.to>0?B('bump',i.id,'now','+1','pill','aria-label="Add one"'):''}${B('done',i.id,'',i.done?'Reopen':'I did it','pill')}</div></section>`;
   return a.length?`<div class="grid">${a.filter(i=>!i.done).map(card).join('')}</div>`+(a.some(i=>i.done)?`<h2 class="sec">Achieved</h2><div class="grid">${a.filter(i=>i.done).map(card).join('')}</div>`:''):empty('No goals yet. Start with one that excites you. Followers and PR packages are already counted on your dashboard.')}},
  {id:'focus',n:'Monthly focus',b(){return `<div class="months">${Array.from({length:12},(_,m)=>{const k='2027-'+String(m+1).padStart(2,'0'),v=D('m'+k);return B('month',k,'',`<h3>${say(k+'-01',{month:'long'})}</h3><span>${esc(v.t||'Choose a focus')}</span>${v.note?`<small>${esc(v.note.slice(0,90))}</small>`:''}`,k===T.slice(0,7)?'now':'')}).join('')}</div>`}},
  {id:'thirty',n:'30-day challenges',a:'chal',b(){const a=all('chal').reverse(),have=new Set(a.map(i=>i.plan)),lib=PLANS.challenges.filter(c=>!have.has(c.id)),
@@ -222,12 +225,12 @@ const ORDER=['todos','school','channel','goals','habits','care','house','money',
 const TILES=[['📊','My graphs','progress',''],['✨','2027 goals','goals','list'],['🔥','30-day challenges','goals','thirty'],['📖','Journal','care','journal'],['🧴','Skincare','care','skin'],['🌙','Night routine','habits','night'],['🎓','Grades','school','grades'],['✏️','Study plan','school','plan'],['💌','Brand outreach','channel','brands'],['📦','PR received','channel','pr'],['📈','Growth','channel','growth'],['🥣','Meal plan','house','meals'],['🛒','Groceries','house','list'],['🛍️','Wishlist','fun','wish'],['🌍','Bucket list','fun','bucket']];
 const QUICK=[['📝','To-do','todo'],['🎬','Video','video'],['📚','Assignment','asg'],['⏳','Exam','exam'],['🛒','Grocery','groc'],['🧺','Chore','chore'],['⏰','Habit','habit'],['✨','Goal','goal'],['💌','Brand','brand'],['📦','PR package','pr'],['📈','Followers','fol'],['🎓','Grade','grade'],['💳','Savings goal','save'],['🛍️','Wishlist','wish'],['🌍','Bucket list','buck']];
 const VERSES=[['Be still, and know that I am God.','Psalm 46:10'],['We love him, because he first loved us.','1 John 4:19'],['I can do all things through Christ which strengtheneth me.','Philippians 4:13'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24']];
-const IC={bars:svg('<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>'),home:svg('<path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/>'),cal:svg('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.010M12 14h.010M15.500 14h.010M8.500 17h.010M12 17h.010"/>'),video:svg('<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4.300 9.800L3.600 6.900 19 3.700l.700 3M8.500 5.900l2 2.800M13.500 4.800l2 2.800M10.500 13v4l3.500-2Z"/>'),pen:svg('<path d="M5 19l1.200-4.500L16.500 4.200l3.300 3.300L9.500 17.800ZM14.500 6.200l3.300 3.300"/>'),gear:svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),pause:svg('<path d="M9 6v12M15 6v12"/>'),play:svg('<path d="M8 5.500v13l10.500-6.500Z"/>')};
+const IC={year:svg('<circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="7" cy="17" r="3"/><path d="M13.500 17.500l2.500 2.500 5-5.500"/>'),bars:svg('<path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/>'),home:svg('<path d="M4 11.500L12 4.500l8 7M6.500 10v9.500h11V10M10 19.500V14h4v5.500"/>'),cal:svg('<rect x="4" y="5.500" width="16" height="14.500" rx="2.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4M8.500 14h.010M12 14h.010M15.500 14h.010M8.500 17h.010M12 17h.010"/>'),video:svg('<path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4.300 9.800L3.600 6.900 19 3.700l.700 3M8.500 5.900l2 2.800M13.500 4.800l2 2.800M10.500 13v4l3.500-2Z"/>'),pen:svg('<path d="M5 19l1.200-4.500L16.500 4.200l3.300 3.300L9.500 17.800ZM14.500 6.200l3.300 3.300"/>'),gear:svg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>'),menu:svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),pause:svg('<path d="M9 6v12M15 6v12"/>'),play:svg('<path d="M8 5.500v13l10.500-6.500Z"/>')};
 
 /* ---------- getting around: a top bar, a bar at the bottom, a menu, and one page at a time ---------- */
 let tab={},cur=null,page='',homeY=0;
 const shown=()=>ORDER.map(x=>FO.find(f=>f.id===x)).filter(f=>!C('hide')[f.id]),tb=f=>f.tabs.find(t=>t.id===tab[f.id])||f.tabs[0];
-const pageOf=()=>{const h=location.hash.slice(1);return h==='cal'||h==='progress'||FO.some(f=>f.id===h)?h:'home'};
+const pageOf=()=>{const h=location.hash.slice(1);return h==='cal'||h==='progress'||h==='year'||FO.some(f=>f.id===h)?h:'home'};
 const spot=()=>page==='care'&&tb(cur).id==='journal'?'journal':page;       // which button to light up
 function fill(el,h){                                         // redraws a part only when it changed, and keeps the keyboard's place
   if(!el||el._h===h)return;el._h=h;const a=document.activeElement,k=el.contains(a)?[a.dataset.a,a.dataset.id,a.dataset.x]:null,op=[...el.querySelectorAll('details')].map(d=>d.open);
@@ -235,7 +238,7 @@ function fill(el,h){                                         // redraws a part o
   if(k)[...el.querySelectorAll('button')].find(b=>b.dataset.a===k[0]&&b.dataset.id===k[1]&&b.dataset.x===k[2])?.focus({preventScroll:true})}
 const here=k=>spot()===k?'aria-current="page"':'';
 const menuHTML=()=>{const hid=C('hide'),l=(id,x,e,n,k=id)=>B('go',id,x,`<i>${e}</i>${esc(n)}`,'',here(k)),f=id=>hid[id]?'':l(id,'',LOOK[id][0],FO.find(f=>f.id===id).n);
-  return `<div class="brand"><span aria-hidden="true">27</span><p>MY<br><em>2027</em></p></div><nav aria-label="All pages"><p class="eye">Today &amp; planning</p>${l('home','',IC.home,'Dashboard')}${l('cal','',IC.cal,'Calendar')}${l('progress','',IC.bars,'My progress')}${f('todos')}${f('school')}${f('goals')}${l('care','journal','📖','Journal','journal')}<p class="eye">Life collections</p>${['channel','habits','care','house','money','fun'].map(f).join('')}</nav><div class="low">${B('search','','',`<i>${I.find}</i>Search`)}${B('set','','',`<i>${IC.gear}</i>Personalize &amp; settings`)}<p class="who"><span aria-hidden="true">✨</span><b>${esc(C('name')||'My planner')}</b><small>Private edition</small></p></div>`};
+  return `<div class="brand"><span aria-hidden="true">27</span><p>MY<br><em>2027</em></p></div><nav aria-label="All pages"><p class="eye">Today &amp; planning</p>${l('home','',IC.home,'Dashboard')}${l('cal','',IC.cal,'Calendar')}${l('year','',IC.year,'My year')}${l('progress','',IC.bars,'My progress')}${f('todos')}${f('school')}${f('goals')}${l('care','journal','📖','Journal','journal')}<p class="eye">Life collections</p>${['channel','habits','care','house','money','fun'].map(f).join('')}</nav><div class="low">${B('search','','',`<i>${I.find}</i>Search`)}${B('set','','',`<i>${IC.gear}</i>Personalize &amp; settings`)}<p class="who"><span aria-hidden="true">✨</span><b>${esc(C('name')||'My planner')}</b><small>Private edition</small></p></div>`};
 function chrome(){
   fill($('#side'),menuHTML());
   fill($('#bot'),[['home','',IC.home,'Dashboard','home'],['cal','',IC.cal,'Calendar','cal'],C('hide').channel?['todos','',IC.pen,'To-Dos','todos']:['channel','',IC.video,'Channel','channel'],['care','journal',IC.pen,'Journal','journal']].map(([id,x,i,n,k])=>B('go',id,x,i+`<span>${n}</span>`,'',here(k))).join('')+B('menu','','',IC.menu+'<span>More</span>'))}
@@ -243,8 +246,9 @@ const left=t=>{const k=t.q||t.a;return k&&!['fol','fet','grade','skin','night','
 function nav(){
   flushJ();if(page==='home')homeY=scrollY;page=pageOf();const f=cur=FO.find(f=>f.id===page)||null;charts={};
   if(!$('#view'))$('#frame').innerHTML=`<header class="top"><div>${B('menu','','',IC.menu,'ib','aria-label="Open the menu"')}${B('go','home','','My 2027','name')}<span class="ok">Saved</span>${B('search','','',I.find,'ib','aria-label="Search"')}${B('quick','','','+ Quick add','btn')}</div></header><aside id="side"></aside><main id="view"></main><nav id="bot" aria-label="Main pages"></nav>`;
-  const v=$('#view');v.className=page==='home'?'home':page==='cal'?'calp':page==='progress'?'progp':'fp';
+  const v=$('#view');v.className=page==='home'?'home':page==='cal'?'calp':page==='progress'?'progp':page==='year'?'yearp':'fp';
   if(page==='home')v.innerHTML=['hero','ban','pet','fold','next','prog','agenda','ess','water','nums','verse','coll'].map(x=>`<div id="${x}"></div>`).join('');
+  else if(page==='year'){at.ms=0;at.playing=0;decAt=0;v.innerHTML=`<div class="yh on"><div class="ph"><div><p class="eye">One little goal a day</p><h1>One big <em>year</em></h1></div></div><button type="button" data-a="yplay" data-id="" data-x="" aria-label="2027, made of 365 little candies. Play it again"><canvas id="yc"></canvas></button><p id="yn"></p></div><div id="yt"></div><div id="yb"></div>`}
   else if(page==='progress')v.innerHTML='<div id="pgh"></div><div id="pgs"></div><div id="pgg"></div><div id="pgw"></div>';
   else if(page==='cal')v.innerHTML='<div id="calh"></div><div id="calg"></div><div id="cald"></div>';
   else{const t=tb(f),k=t.q||t.a,k2=K[t.a2],nm=k&&(['fol','fet'].includes(t.a)?'+ Log':'+ New');
@@ -253,7 +257,7 @@ function nav(){
    <h2 class="tt">${t.n}</h2>${t.q?`<div class="addbar"><form class="quick" data-k="${t.q}"><input id="q" aria-label="${t.ph}" placeholder="${t.ph}" autocomplete="off" maxlength="300"><button class="btn">Add</button></form></div>`:''}${k2?`<div class="addbar act" style="justify-content:start">${B('new',t.a2,'','+ Add a '+k2.n,'btn soft')}</div>`:''}
    ${t.id==='journal'?pager(rel(at.jour),'pjour')+`<textarea class="jr" id="j" aria-label="Journal entry" placeholder="How was today?" maxlength="20000"></textarea><p class="st" id="js"></p>`:''}<div class="body" id="body"></div></section>`;
    if(t.id==='journal')$('#j').value=D(at.jour).j||''}
-  paint()
+  paint();if(page==='year'&&ready&&!at.seen&&!document.getElementById('intro')){at.seen=1;yearPlay()}
 }
 
 /* what is on a day, for the agenda and the calendar */
@@ -270,7 +274,7 @@ const head=(eye,t,right='',cls='')=>`<div class="hd ${cls}"><div><p class="eye">
 const cups=v=>{const w=v.water||0,c=v.cup;return c&&(c.a||0)+(c.b||0)===w?[c.a||0,c.b||0]:[Math.min(4,w),Math.max(0,w-4)]};
 const tumbler=(n,x)=>{const y=106-n*20.500,a=x?['#eeb3c6','#b85a7c']:['#86203f','#4f0f22'];return `<svg viewBox="0 0 110 130" aria-hidden="true"><defs><linearGradient id="tg${x}"><stop offset="0" stop-color="${a[1]}"/><stop offset=".35" stop-color="${a[0]}"/><stop offset=".52" stop-color="#fff" stop-opacity=".9"/><stop offset=".62" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/></linearGradient><clipPath id="tc${x}"><path d="M20 26H76L67 112Q66 117 61 117H35Q30 117 29 112Z"/></clipPath></defs><path d="M52 4L49 24" stroke="${a[0]}" stroke-width="5" stroke-linecap="round"/><path d="M74 44H88Q97 44 96 53L92 80Q91 88 83 88H70" fill="none" stroke="${a[1]}" stroke-width="9" stroke-linejoin="round"/><g clip-path="url(#tc${x})"><rect width="110" height="130" fill="${a[0]}" opacity=".22"/><rect y="${y}" width="110" height="130" fill="url(#tg${x})"/>${n&&n<4?`<path d="M0 ${y}Q25 ${y-4} 48 ${y}T110 ${y}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>`:''}</g><path d="M20 26H76L67 112Q66 117 61 117H35Q30 117 29 112Z" fill="none" stroke="${a[1]}" stroke-width="1.500" opacity=".6"/><rect x="15" y="17" width="66" height="11" rx="4" fill="${a[1]}"/><path d="M48 80c-7-5-10-8-10-12 0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 4-3 7-10 12Z" fill="#f3d59a"/></svg>`};
 const HOME={
- hero(){const h=new Date().getHours(),nm=C('name').trim();return `<section class="hero"><img src="art/hero.webp" alt=""><div><p class="eye">${say(T,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</p><h1>Good ${h>=4&&h<12?'morning':h>=12&&h<17?'afternoon':'evening'}${nm?`, <em>${esc(nm)}.</em>`:'.'}</h1><p>One small step at a time.</p>${B('go','cal','','Plan my day <span aria-hidden="true">✦</span>','btn')}</div></section>`},
+ hero(){const h=new Date().getHours(),nm=C('name').trim();return `<section class="hero"><img src="art/hero.webp" alt=""><div><p class="eye">${say(T,{weekday:'long',month:'short',day:'numeric',year:'numeric'})}</p><h1>Good ${h>=4&&h<12?'morning':h>=12&&h<17?'afternoon':'evening'}${nm?`, <em>${esc(nm)}.</em>`:'.'}</h1><p>One small step at a time.</p>${B('go','cal','','Plan my day <span aria-hidden="true">✦</span>','btn')}</div>${inYear(T)?(g=>`<aside class="${g.d?'yes':''}">${ck('lg',T,'',g.d,'Done: '+g.t)}${B('go','year','',`<small>Today’s little goal</small><b>${esc(g.t)}</b>`,'','aria-label="'+esc(g.t)+'. Open my year"')}<span aria-hidden="true">›</span></aside>`)(lgOf(T)):''}</section>`},
  ban(){const hid=C('hide'),up=nextUp().filter(i=>i.on>=T),m=D('m'+T.slice(0,7)).t,fu=all('brand').filter(i=>i.fu&&i.fu<=T&&i.st==='Emailed').length,
   b=[...(hid.school?[]:up.filter(i=>i.on<=plus(T,3)).slice(0,2).map(i=>`${i.t} is ${i.kind==='exam'?'':'due '}${rel(i.on).replace(/^To/,'to')}.`)),fu&&!hid.channel?`${fu} ${fu===1?'brand is':'brands are'} ready for a follow-up.`:'',m?say(T,{month:'long'})+' focus: '+m+(/[.!?]$/.test(m)?'':'.'):''].filter(Boolean).join(' ');return b?`<p class="ban">${esc(b)}</p>`:''},
  pet(){if(!C('pet'))return '';const n=esc(C('petn')||'Coco');return `<section class="card nook">${`<div class="hd"><h2><span class="hb" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#heart"/></svg></span>${n}’s corner</h2><span class="two2">${B('petp','','',C('petp')?IC.play:IC.pause,'sq',`aria-label="${C('petp')?'Let '+n+' walk':'Pause '+n}"`)}${B('set','','',IC.gear,'sq','aria-label="Change the name or hide this"')}</span></div>`}<div class="stage ${C('petp')?'still':''}"><div class="walk"><img src="art/kit.webp" alt="${n}, a small plush leopard kitten with a bow" width="300" height="275"></div><span class="toy" aria-hidden="true"></span><p id="says" role="status"></p></div><div class="three">${B('pet','','pet','♡ Pet','sq')}${B('pet','','play','Play','sq')}${B('pet','','treat','Treat','sq')}</div></section>`},
@@ -295,7 +299,7 @@ function wins(){                                            // for each day, how
     if(['asg','exam','study'].includes(k))put1(i.done,0);else if(['todo','goal','dare','buck'].includes(k))put1(i.done,1);else if(k==='pr')put1(i.done,2);else if(k==='groc')put1(i.done,5);
     else if(k==='video'){if(i.st==='Posted')put1(i.on,2)}else if(k==='brand'){if(i.st&&i.st!=='To contact')put1(i.on,2)}}
   for(const[d,v]of Object.entries(days)){if(d[0]==='w'){for(const p in v.p||{})if(v.p[p]&&/^d[0-6]/.test(p)){const on=plus(d.slice(1),+p[1]);put1(on>T?T:on,0)}continue}
-    put1(d,3,cnt(v.h)+cnt(v.n));put1(d,0,cnt(v.s));put1(d,4,cnt(v.k)+['water','sleep','mood','mv','j'].filter(x=>v[x]).length);put1(d,5,cnt(v.c)+cnt(v.rs));put1(d,1,cnt(v.ch))}
+    put1(d,3,cnt(v.h)+cnt(v.n));put1(d,0,cnt(v.s));put1(d,4,cnt(v.k)+['water','sleep','mood','mv','j'].filter(x=>v[x]).length);put1(d,5,cnt(v.c)+cnt(v.rs));put1(d,1,cnt(v.ch)+cnt(v.gs));if(v.lg?.d)put1(d,v.lg.a??1)}
   for(const i of all('chore'))if(i.last&&!D(i.last).c?.[i.id])put1(i.last,5);
   return w}
 const span=()=>{const r=at.rng||'week',a=at.rd||T;if(r==='week'){const s=wk(a);return{r,from:s,to:plus(s,6),n:`${say(s,{month:'short',day:'numeric'})} to ${say(plus(s,6),{month:'short',day:'numeric'})}`,w:'this week',was:plus(s,-7)}}
@@ -354,6 +358,29 @@ function progPaint(){
 }
 new ResizeObserver(()=>{const v=$('#view');if(page==='progress'&&v&&v.clientWidth!==progW)progPaint()}).observe(document.body);
 
+/* ---------- my year: one little goal a day ----------
+   Each day has a goal waiting (from plans.js). Only a goal that was done, swapped or rewritten is saved, as days[day].lg = {t: words, a: area, d: done, s: swaps}. */
+const Y0='2027-01-01', dayNo=d=>Math.round((dt(d)-dt(Y0))/864e5), inYear=d=>d.slice(0,4)==='2027';
+function lgOf(d,v=D(d).lg||{}){const n=Math.max(0,dayNo(d)),on=AREAS.map((a,i)=>i).filter(i=>!C('hide')[AREAS[i][1]]),s=v.s||0,a=v.a??(on.length?on[(n+s)%on.length]:4),l=PLANS.little[a];return{a,t:v.t||l[(Math.floor(n/Math.max(1,on.length))+s*7)%l.length],d:!!v.d,s}}
+const lgAll=()=>Array.from({length:365},(_,i)=>{const d=plus(Y0,i),v=D(d).lg;return v?.d&&d<=T?lgOf(d).a:null});
+const lgPut=(d,o)=>{const g=lgOf(d);return put('days',d,{lg:{t:g.t,a:g.a,...o}})};
+let decAt=0,decRaf=0;
+function yearPaint(){
+  const all_=lgAll(),n=all_.filter(x=>x!=null).length,g=lgOf(T),on=inYear(T),c=$('#yc');
+  YEAR.fit(c);YEAR.set({done:all_,now:on?dayNo(T):-1});if(!at.playing)$('#yn').innerHTML=`<b>${n}</b> of 365 done`;
+  fill($('#yt'),on?`<section class="card lgc ${g.d?'yes':''}"><p class="eye"><i style="background:var(--c${g.a+1})"></i>Today · ${LONG[g.a]}</p><div>${ck('lg',T,'',g.d,'Done: '+g.t)}<h2>${esc(g.t)}</h2></div>${g.d?'<p class="empty">Done. That’s one more for your year.</p>':`<p>${B('lgswap','','','Swap it','link')}${B('lgday',T,'','Write my own','link')}</p>`}</section>`:'');
+  const t=at.yt||'days';
+  fill($('#yb'),`<section class="card"><div class="seg two3" role="group" aria-label="What to show">${[['days','My days'],['sum','It adds up']].map(([k,n])=>B('yt','',k,n,'',`aria-pressed="${t===k}"`)).join('')}</div>${t==='days'?`<div class="mos" tabindex="0" aria-label="Every month. Swipe sideways.">${Array.from({length:12},(_,m)=>{const f='2027-'+String(m+1).padStart(2,'0')+'-01',len=new Date(2027,m+1,0).getDate(),o=dayNo(f),k=all_.slice(o,o+len).filter(x=>x!=null).length;
+    return `<div class="mo"><h3>${say(f,{month:'long'})}<small>${k||''}</small></h3><div>${['S','M','T','W','T','F','S'].map(x=>`<span>${x}</span>`).join('')}${Array.from({length:len},(_,i)=>{const d=plus(f,i),a=all_[o+i];return B('lgday',d,'',i+1,(a!=null?'c c'+(a+1):'')+(d===T?' now':'')+(d>T?' off':''),`${i?'':`style="grid-column:${dt(f).getDay()+1}"`} aria-label="${say(d,{month:'long',day:'numeric'})}, ${a!=null?'done':d>T?'still to come':'not done yet'}"`)}).join('')}</div></div>`}).join('')}</div>${G.key(AREAS.map((a,i)=>({n:LONG[i],c:`var(--c${i+1})`,t:all_.filter(x=>x===i).length||''})).filter((_,i)=>!C('hide')[AREAS[i][1]])).replace('class="ky"','class="ky three"')}<p class="hint">Tap any day to see its goal. Missed days stay open, so you can fill them in whenever.</p>`:`<div id="ysum">${sumHTML()}</div>${B('dec','','',decAt?'Back to today':'Show me December','btn wide')}`}</section>`);
+  if(t==='days'&&!at.ms){const b=$('.mos'),q=b?.children[on?+T.slice(5,7)-1:0];if(q&&b.scrollWidth>b.clientWidth)b.scrollLeft=q.offsetLeft-b.offsetLeft;at.ms=1}
+}
+function sumHTML(){                                         // what is done so far, and where one a day from here would lead
+  const W=Math.max(220,Math.min(1040,($('#yb')?.clientWidth||340)-34)),ti=Math.min(364,Math.max(0,inYear(T)?dayNo(T):0)),cut=Math.round(ti+(364-ti)*decAt),run=[0,0,0,0,0,0],cum=[];
+  for(let i=0;i<=cut;i++){const d=plus(Y0,i),g=lgOf(d);if(i<=ti?g.d:true)run[g.a]++;if(i===ti&&decAt&&!g.d)run[g.a]++;cum.push(run.slice())}
+  const n=run.reduce((a,b)=>a+b,0);return `<p class="sumc"><span><b class="big">${n}</b></span><span>${decAt?`little goals by ${say(plus(Y0,cut),{month:'long',day:'numeric'})}, if you do one a day from here`:`little ${n===1?'goal':'goals'} so far`}</span></p>${G.stack(W,cum,ti,AREAS.map((_,i)=>`var(--c${i+1})`))}`}
+new ResizeObserver(()=>{if(page==='year'){YEAR.fit($('#yc'));if($('#ysum')&&!decRaf)$('#ysum').innerHTML=sumHTML()}}).observe(document.body);
+function yearPlay(){if(at.playing)return;at.playing=1;const e=$('#yn');YEAR.play(n=>{e.innerHTML=`<b>${n}</b> little goals`},()=>{at.playing=0;if(page==='year')yearPaint()})}
+
 /* the calendar */
 const DOTK=i=>i.kind==='video'||i.kind==='brand'||i.kind==='pr'?'v':['asg','exam','study'].includes(i.kind)?'s':i.kind==='todo'?'t':'o';
 function calPaint(){
@@ -369,7 +396,7 @@ function paint(){                                            // never touches a 
   chrome();charts={};
   $('#classes').innerHTML=[...new Set([...all('course').map(i=>i.t),...['asg','exam','study','grade'].flatMap(k=>all(k).map(i=>i.cls))].filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
   if(page==='home')for(const k in HOME)fill($('#'+k),HOME[k]());
-  else if(page==='cal')calPaint();else if(page==='progress')progPaint();
+  else if(page==='cal')calPaint();else if(page==='progress')progPaint();else if(page==='year')yearPaint();
   else{const el=$('#body');if(!el)return;const h=!ready&&!Object.keys(items).length?empty('Opening your planner…'):tb(cur).b();
    cur.tabs.forEach(t=>{const e=document.querySelector(`[data-n="${t.id}"]`),n=left(t);if(e)e.textContent=n||''});
    const j=$('#j');if(j&&j!==document.activeElement&&!jt)j.value=D(at.jour).j||'';
@@ -432,6 +459,12 @@ const acts={
  cmon(_,x){const d=dt(at.cal.slice(0,8)+'01');d.setMonth(d.getMonth()+ +x);const n=iso(d);at.cal=n.slice(0,7)===T.slice(0,7)?T:n;paint()},
  vtick(id,_,e){const i=items[id];if(i.st==='Posted')edit(id,{st:'Scheduled'});else acts.stage(id,'Posted',e)},
  cup(x,v,e){const c=cups(D(T)),was=c[0]+c[1],n=v==='full'?(c[x]===4?0:4):Math.max(0,Math.min(4,c[x]+ +v));c[x]=n;const w=c[0]+c[1];if(put('days',T,{water:w,cup:{a:c[0],b:c[1]}})&&w>was)w===8?party(e,'All 8 glasses!'):burst(e,6)},
+ lg(d,_,e){const g=lgOf(d);if(!lgPut(d,{d:g.d?0:1})||g.d)return;const n=lgAll().filter(x=>x!=null).length;n===365?party(e,'365 little goals. One big year!'):[10,30,50,100,150,200,250,300].includes(n)?party(e,n+' little goals done!'):burst(e)},
+ lgswap(){const s=lgOf(T).s+1,g=lgOf(T,{s});put('days',T,{lg:{s,t:g.t,a:g.a,d:0}})},
+ lgday(d){const g=lgOf(d);if(d>T)return toast(say(d,{month:'long',day:'numeric'})+': '+g.t);sheet({kind:'_lg',title:say(d,{weekday:'long',month:'long',day:'numeric'}),fields:[['t','Little goal'],['d','I did it','check']],vals:g,save(o){if(lgPut(d,{t:o.t||g.t,d:o.d?1:0})){dlg.close();if(o.d&&!g.d)burst(null,12)}}})},
+ yt(_,x){at.yt=x;at.ms=0;decAt=0;paint()}, yplay:yearPlay,
+ dec(){cancelAnimationFrame(decRaf);decRaf=0;const el=$('#ysum');if(decAt){decAt=0;return paint()}const end=()=>{decRaf=0;decAt=1;paint()};if(matchMedia('(prefers-reduced-motion:reduce)').matches)return end();let t0=0;const go_=t=>{t0||=t;const p=Math.min(1,(t-t0)/1500);if(!el.isConnected)return void(decRaf=0);if(p===1)return end();decAt=Math.max(.001,1-(1-p)**3);el.innerHTML=sumHTML();decRaf=requestAnimationFrame(go_)};decRaf=requestAnimationFrame(go_)},
+ gstep(id,x,e){if(!edit(id,{sd:{[x]:1}}))return;put('days',T,{gs:{[id+'-'+x]:1}});const l=stepsOf(items[id]);l.every((_,n)=>items[id].sd?.[n])?party(e,'Every step done!'):(burst(e),toast('Step done.','Undo',()=>{edit(id,{sd:{[x]:0}});put('days',T,{gs:{[id+'-'+x]:0}})}))},
  rng(_,x){at.rng=x;at.rd=T;paint()}, rmove(_,x){const r=at.rng||'week',d=dt(at.rd||T);if(r==='week')d.setDate(d.getDate()+7*x);else if(r==='month')d.setMonth(d.getMonth()+ +x,1);else d.setFullYear(d.getFullYear()+ +x,0,1);const n=iso(d);at.rd=n>T?T:n;paint()},
  petp(){put('cfg','main',{petp:!C('petp')})},
  pet(_,x){const s=$('.stage'),k=s.querySelector('.walk img'),t=s.querySelector('.toy'),n=C('petn')||'Coco';clearTimeout(pt);k.src='art/kit2.webp';s.classList.remove('hop','treat','play');void s.offsetWidth;s.classList.add('hop',x);t.textContent={treat:'🍪',play:'🧶'}[x]||'';$('#says').textContent={pet:n+' is purring.',play:n+' loves that yarn!',treat:'Yum! Thank you.'}[x];{const r=k.getBoundingClientRect(),q=s.getBoundingClientRect();$('#says').className=r.left+r.width/2<q.left+q.width/2?'r':'l'}burst(k,x==='pet'?10:6);pt=setTimeout(()=>{k.src='art/kit.webp';s.classList.remove('hop','treat','play');$('#says').textContent=''},2400)}, close:()=>dlg.close(), set:settings, search,

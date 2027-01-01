@@ -79,6 +79,20 @@ const G = (() => {
       const each = Math.max(1, Math.ceil(Math.max(goal, n) / 30)), k = Math.ceil(Math.max(goal, n) / each), on = Math.round(n / each);
       return `<div class="gf" role="img" aria-label="${n} of ${goal} PR packages">${Array.from({ length: k }, (_, i) => `<svg viewBox="0 0 32 32" class="${i < on ? 'y' : ''}" ${tap(id, i < on ? 'Package ' + (i + 1) + ' is here' : 'Waiting for package ' + (i + 1))}><path class="bx" d="M5 14h22v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z"/><path class="bx" d="M3 9h26v5H3Z"/><path class="rb" d="M16 9v20M16 9C13 3 7 3 8 6.500 8.700 9 13 9 16 9ZM16 9c3-6 9-6 8-2.500C23.300 9 19 9 16 9Z"/></svg>`).join('')}</div>${each > 1 ? `<p class="hint">Each gift is ${each} packages.</p>` : ''}`;
     },
+    /* layers that grow through the year: cum[day] = [six totals so far]; now = today's place in the year */
+    stack(W, cum, now, col) {
+      const H = 210, L = 32, b = 24, T = 12, x = d => L + (W - L - 4) * d / 364, y = v => H - b - (H - b - T) * v / 365, last = cum.length - 1, ds = [...new Set([...Array.from({ length: Math.ceil((last + 1) / 7) }, (_, i) => i * 7), now, last])].filter(d => d <= last).sort((p, q) => p - q), low = (d, k) => cum[d].slice(0, k).reduce((p, q) => p + q, 0);
+      let s = [0, 100, 200, 300, 365].map(v => `<line x1="${L}" x2="${W}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/><text x="${L - 7}" y="${f(y(v) + 4)}" text-anchor="end">${v}</text>`).join('') + 'JFMAMJJASOND'.split('').map((m, i) => `<text x="${f(x((i + .5) * 30.4))}" y="${H - 6}" text-anchor="middle">${m}</text>`).join('');
+      col.forEach((c, k) => { if (cum[last][k]) s += `<path d="M${ds.map(d => f(x(d)) + ' ' + f(y(low(d, k + 1)))).join('L')}L${ds.slice().reverse().map(d => f(x(d)) + ' ' + f(y(low(d, k)))).join('L')}Z" fill="${c}" stroke="var(--row)" stroke-width="1"/>` });
+      const t = low(last, 6); s += `<line x1="${f(x(now))}" x2="${f(x(now))}" y1="${T}" y2="${H - b}" stroke="var(--mute)" stroke-dasharray="3 5"/><circle cx="${f(x(last))}" cy="${f(y(t))}" r="5.500" fill="var(--row)" stroke="var(--g1)" stroke-width="2.500"/>`;
+      return svg(W, H, s, `Little goals adding up through the year: ${t}`);
+    },
+    /* the way to a big goal: n steps, done(i) says if step i is finished, next is the one to do now */
+    path(n, done, next) {
+      if (n < 2) return '';
+      const X = i => 18 + 264 * i / (n - 1), Y = i => 30 + 11 * Math.sin(i * 1.9 + .6), r = n > 8 ? 9 : 12, d = k => Array.from({ length: k }, (_, i) => i ? `C${f((X(i - 1) + X(i)) / 2)} ${f(Y(i - 1))} ${f((X(i - 1) + X(i)) / 2)} ${f(Y(i))} ${f(X(i))} ${f(Y(i))}` : `M${f(X(0))} ${f(Y(0))}`).join(''), till = next < 0 ? n : next + 1;
+      return `<svg class="gr way" viewBox="0 0 300 60" role="img" aria-label="${next < 0 ? n : next} of ${n} steps done"><path d="${d(n)}" fill="none" stroke="var(--line)" stroke-width="3"/><path d="${d(till)}" fill="none" stroke="var(--g1)" stroke-width="3"/>${Array.from({ length: n }, (_, i) => `<circle cx="${f(X(i))}" cy="${f(Y(i))}" r="${r}" fill="${done(i) ? 'var(--g1)' : 'var(--row)'}" stroke="${done(i) || i === next ? 'var(--g1)' : 'var(--line)'}" stroke-width="2.500"/>` + (done(i) ? `<path d="M${f(X(i) - 4.5)} ${f(Y(i) + .5)}l3 3.200 6-6.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>` : `<text x="${f(X(i))}" y="${f(Y(i) + 4)}" text-anchor="middle">${i + 1}</text>`)).join('')}</svg>`;
+    },
     key: l => `<ul class="ky">${l.map(x => `<li><i style="background:${x.c}"></i><span>${e(x.n)}</span><b>${e(x.t)}</b></li>`).join('')}</ul>`,
   };
 })();
